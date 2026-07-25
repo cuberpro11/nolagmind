@@ -1,0 +1,137 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import DocsSearch from './DocsSearch.astro';
+
+interface Props {
+  pages: CollectionEntry<'docs'>[];
+  activeId: string;
+}
+
+const { pages, activeId } = Astro.props;
+
+const groups: { category: string; pages: CollectionEntry<'docs'>[] }[] = [];
+for (const p of pages) {
+  const last = groups[groups.length - 1];
+  if (last && last.category === p.data.category) {
+    last.pages.push(p);
+  } else {
+    groups.push({ category: p.data.category, pages: [p] });
+  }
+}
+---
+
+<nav class="docsnav" aria-label="Docs">
+  <p class="tick-label docsnav__label">
+    <a href="/docs" class="tick-accent">[docs]</a>
+  </p>
+  <div class="docsnav__search">
+    <DocsSearch />
+  </div>
+  {
+    groups.map((group) => (
+      <div class="docsnav__group">
+        <p class="docsnav__category">{group.category}</p>
+        <ul class="docsnav__list">
+          {group.pages.map((p) => (
+            <li>
+              <a href={`/docs/${p.id}`} aria-current={p.id === activeId ? 'page' : undefined}>
+                {p.data.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</nav>
+
+<style>
+  .docsnav {
+    font-size: 0.9rem;
+  }
+
+  .docsnav__label {
+    margin-bottom: 1.3rem;
+  }
+
+  .docsnav__search {
+    margin-bottom: 1.5rem;
+  }
+
+  .docsnav__group {
+    margin-top: 1.3rem;
+  }
+
+  .docsnav__group:first-of-type {
+    margin-top: 0;
+  }
+
+  .docsnav__category {
+    padding: 0 0.7rem;
+    margin-bottom: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .docsnav__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .docsnav__list a {
+    display: block;
+    padding: 0.45rem 0.7rem;
+    border-radius: 8px;
+    border-left: 2px solid transparent;
+    color: var(--text-2);
+    transition:
+      color 130ms var(--ease-out),
+      background 130ms var(--ease-out),
+      border-color 130ms var(--ease-out);
+  }
+
+  .docsnav__list a:hover {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+
+  .docsnav__list a[aria-current='page'] {
+    color: var(--accent-text);
+    background: var(--accent-soft);
+    border-left-color: var(--accent);
+    font-weight: 550;
+  }
+
+  @media (max-width: 720px) {
+    .docsnav__group {
+      margin-top: 0.9rem;
+    }
+
+    .docsnav__category {
+      padding: 0;
+    }
+
+    .docsnav__list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .docsnav__list a {
+      padding: 0.4rem 0.75rem;
+      border-left: none;
+      border: 1px solid var(--border);
+    }
+
+    .docsnav__list a[aria-current='page'] {
+      border-color: var(--accent);
+    }
+  }
+</style>

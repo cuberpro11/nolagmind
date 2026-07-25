@@ -1,0 +1,262 @@
+---
+import Base from '../../layouts/Base.astro';
+import DocsSearch from '../../components/DocsSearch.astro';
+import { getCollection } from 'astro:content';
+import { site } from '../../data/site';
+
+const pages = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
+
+const principles = [
+  { name: 'Local-first', blurb: 'Your notes are plain markdown files on your disk. No account, no lock-in.' },
+  { name: 'Keyboard-first', blurb: 'Everything has a shortcut. The mouse is optional, never required.' },
+  { name: 'Markdown-native', blurb: 'What you see is what gets saved — never a proprietary format.' },
+  { name: 'Built for speed', blurb: 'Stays instant whether your vault has ten notes or ten thousand.' },
+];
+
+const categoryBlurbs: Record<string, string> = {
+  'Get Started': 'Install the app and get your first vault, note, and link.',
+  'Core Concepts': 'How writing, linking, and organizing notes fit together.',
+  'Views & Workspace': 'Every way to look at your vault, and how to arrange them on screen.',
+  Reference: 'Cheat sheets, and the systems running underneath.',
+};
+
+const groups: { category: string; pages: typeof pages }[] = [];
+for (const p of pages) {
+  const last = groups[groups.length - 1];
+  if (last && last.category === p.data.category) {
+    last.pages.push(p);
+  } else {
+    groups.push({ category: p.data.category, pages: [p] });
+  }
+}
+---
+
+<Base
+  title={`Docs · ${site.name}`}
+  description={`Usage and feature documentation for ${site.appName} — every feature, every keyboard shortcut, and the systems behind them.`}
+>
+  <section class="docshome section">
+    <div class="container docshome__inner">
+      <p class="tick-label" data-reveal>
+        <span class="tick-accent">[docs]</span> how it all works
+      </p>
+      <h1 class="display docshome__title" data-reveal style="--reveal-delay: 60ms">
+        Docs.
+      </h1>
+      <p class="docshome__sub" data-reveal style="--reveal-delay: 110ms">
+        Everything you need to use {site.appName} well — every feature, every keyboard
+        shortcut, and a few notes on why it's built the way it is. New here? Start with
+        Getting Started below.
+      </p>
+
+      <div class="docshome__search" data-reveal style="--reveal-delay: 130ms">
+        <DocsSearch />
+      </div>
+
+      <div class="docshome__principles" data-reveal style="--reveal-delay: 150ms">
+        {
+          principles.map((p) => (
+            <div class="docshome__principle">
+              <h2 class="docshome__principle-name">{p.name}</h2>
+              <p class="docshome__principle-blurb">{p.blurb}</p>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="docshome__groups">
+        {
+          groups.map((group, gi) => (
+            <div
+              class="docshome__group"
+              data-reveal
+              style={`--reveal-delay: ${Math.min(gi * 60, 240)}ms`}
+            >
+              <div class="docshome__group-head">
+                <h2 class="docshome__group-name">{group.category}</h2>
+                {categoryBlurbs[group.category] && (
+                  <p class="docshome__group-blurb">{categoryBlurbs[group.category]}</p>
+                )}
+              </div>
+              <div class="docshome__grid">
+                {group.pages.map((p, i) => (
+                  <a href={`/docs/${p.id}`} class="docshome__card">
+                    <span class="docshome__card-index">{String(i + 1).padStart(2, '0')}</span>
+                    <h3 class="docshome__card-title">{p.data.title}</h3>
+                    <p class="docshome__card-desc">{p.data.description}</p>
+                  </a>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="docshome__cta hairline-top" data-reveal>
+        <p class="docshome__cta-text">Still stuck, or want to ask something directly?</p>
+        <div class="docshome__cta-actions">
+          <a href={site.discordUrl} target="_blank" rel="noopener" class="keycap">
+            ask anything on discord
+          </a>
+          <a href="/" class="keycap keycap--quiet">&larr; back home</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .docshome__inner {
+    max-width: 62rem;
+  }
+
+  .docshome__title {
+    margin-top: 1.2rem;
+    font-size: clamp(2.2rem, 6vw, 3.6rem);
+  }
+
+  .docshome__sub {
+    margin-top: 1.2rem;
+    color: var(--text-2);
+    max-width: 42em;
+    text-wrap: pretty;
+  }
+
+  .docshome__search {
+    margin-top: 1.6rem;
+    max-width: 22rem;
+  }
+
+  .docshome__principles {
+    margin-top: 3rem;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .docshome__principle {
+    padding: 1.2rem 1.3rem;
+    background: var(--surface);
+  }
+
+  .docshome__principle-name {
+    font-size: 0.92rem;
+    font-weight: 620;
+    letter-spacing: -0.01em;
+    color: var(--accent-text);
+  }
+
+  .docshome__principle-blurb {
+    margin-top: 0.5rem;
+    font-size: 0.86rem;
+    color: var(--text-2);
+    line-height: 1.5;
+  }
+
+  .docshome__groups {
+    margin-top: 3.5rem;
+    display: grid;
+    gap: 2.6rem;
+  }
+
+  .docshome__group-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    flex-wrap: wrap;
+  }
+
+  .docshome__group-name {
+    font-size: 1.05rem;
+    font-weight: 640;
+    letter-spacing: -0.01em;
+  }
+
+  .docshome__group-blurb {
+    font-size: 0.88rem;
+    color: var(--text-2);
+  }
+
+  .docshome__grid {
+    margin-top: 1.1rem;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+
+  .docshome__card {
+    display: block;
+    padding: 1.3rem 1.4rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: inherit;
+    transition:
+      border-color 130ms var(--ease-out),
+      transform 130ms var(--ease-out);
+  }
+
+  .docshome__card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .docshome__card-index {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .docshome__card-title {
+    margin-top: 0.5rem;
+    font-size: 1.05rem;
+    font-weight: 620;
+    letter-spacing: -0.01em;
+  }
+
+  .docshome__card:hover .docshome__card-title {
+    color: var(--accent-text);
+  }
+
+  .docshome__card-desc {
+    margin-top: 0.45rem;
+    font-size: 0.88rem;
+    color: var(--text-2);
+    line-height: 1.5;
+  }
+
+  .docshome__cta {
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .docshome__cta-text {
+    color: var(--text-2);
+    font-size: 0.94rem;
+  }
+
+  .docshome__cta-actions {
+    display: flex;
+    gap: 0.9rem;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 720px) {
+    .docshome__principles {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .docshome__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
