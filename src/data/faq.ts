@@ -14,7 +14,7 @@ export const faq: FaqItem[] = [
   },
   {
     q: 'macOS says the app is from an unidentified developer. What do I do?',
-    a: 'The app is not yet notarized with Apple, so the first launch takes one extra step: right click the app in your Applications folder, choose <strong>Open</strong>, then confirm. You only do this once. After that it opens normally, and updates install automatically.',
+    a: 'The app is not yet notarized with Apple, so the first launch takes one extra step: open the app, click <strong>Done</strong> when macOS blocks it, then go to <strong>System Settings → Privacy &amp; Security</strong> and click <strong>Open Anyway</strong>. Confirm if prompted. You only do this once. After that it opens normally, and updates install automatically.',
   },
   {
     q: 'What platforms are supported?',

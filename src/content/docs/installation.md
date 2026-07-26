@@ -13,15 +13,15 @@ Today, Nolagmind ships for **macOS on Apple Silicon**. Intel Mac and Windows bui
 
 ## Downloading
 
-Get the latest build from the [download page](/download). It's a plain `.zip` — unzip it and drag the app into your Applications folder.
+Get the latest build from the [download page](/download). It's a `.dmg` — open it, then drag **Nolagmind** into your Applications folder.
 
 ## The first launch
 
 macOS will say the app is "from an unidentified developer" the first time you open it — Nolagmind isn't notarized with Apple yet, so this extra step is expected:
 
-1. Right-click (or Control-click) the app in Applications.
-2. Choose **Open**.
-3. Confirm in the dialog that appears.
+1. Open the app from Applications. When macOS blocks it, click **Done**.
+2. Open **System Settings → Privacy & Security**, scroll to the message about Nolagmind, and click **Open Anyway**.
+3. Confirm if prompted.
 
 You only do this once. Every launch after that opens normally, like any other app.
 
