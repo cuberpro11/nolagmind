@@ -8,6 +8,13 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: '2.0.12',
+    highlights: [
+      'App config now lives in ~/.nolagmind (renamed from ~/.note-app); existing installs are migrated automatically',
+      'macOS DMG builds work reliably in non-GUI / Automation-denied environments',
+    ],
+  },
+  {
     version: '2.0.11',
     highlights: [
       'Rewrote the welcome walkthrough for new vaults — clearer Basics → Power features → What else is possible path',
