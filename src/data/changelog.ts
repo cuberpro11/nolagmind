@@ -8,6 +8,13 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: '2.0.11',
+    highlights: [
+      'Rewrote the welcome walkthrough for new vaults — clearer Basics → Power features → What else is possible path',
+      'macOS download is now a drag-to-Applications DMG instead of a ZIP',
+    ],
+  },
+  {
     version: '2.0.1',
     highlights: [
       'Updates — non-blocking corner banner replaces the modal; downloads run in the background and apply automatically when you quit (optional Restart Now)',
