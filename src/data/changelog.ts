@@ -8,6 +8,12 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: '2.0.14',
+    highlights: [
+      'Faster launches on large vaults — the backlink index now persists across sessions, so unchanged notes are not rescanned every time you open the app',
+    ],
+  },
+  {
     version: '2.0.13',
     highlights: [
       'Smoother performance on large vaults — backlink scanning now reads notes in chunks and yields between batches so typing and UI stay responsive after launch',
