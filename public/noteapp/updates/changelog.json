@@ -30,7 +30,8 @@
     "2.0.10",
     "2.0.11",
     "2.0.12",
-    "2.0.13"
+    "2.0.13",
+    "2.0.14"
   ],
   "entries": {
     "1.7.9": {
@@ -147,6 +148,11 @@
       "version": "2.0.13",
       "title": "What's New in 2.0.13",
       "body": "- Smoother performance on large vaults — backlink scanning now reads notes in chunks and yields between batches so typing and UI stay responsive after launch"
+    },
+    "2.0.14": {
+      "version": "2.0.14",
+      "title": "What's New in 2.0.14",
+      "body": "- Faster launches on large vaults — the backlink index now persists across sessions, so unchanged notes are not rescanned every time you open the app"
     },
     "2.0.2": {
       "version": "2.0.2",
