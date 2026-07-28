@@ -29,7 +29,8 @@
     "2.0.9",
     "2.0.10",
     "2.0.11",
-    "2.0.12"
+    "2.0.12",
+    "2.0.13"
   ],
   "entries": {
     "1.7.9": {
@@ -141,6 +142,11 @@
       "version": "2.0.12",
       "title": "What's New in 2.0.12",
       "body": "- App config now lives in `~/.nolagmind` (renamed from `~/.note-app`); existing installs are migrated automatically\n- macOS DMG builds work reliably in non-GUI / Automation-denied environments"
+    },
+    "2.0.13": {
+      "version": "2.0.13",
+      "title": "What's New in 2.0.13",
+      "body": "- Smoother performance on large vaults — backlink scanning now reads notes in chunks and yields between batches so typing and UI stay responsive after launch"
     },
     "2.0.2": {
       "version": "2.0.2",
