@@ -8,6 +8,12 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: '2.0.13',
+    highlights: [
+      'Smoother performance on large vaults — backlink scanning now reads notes in chunks and yields between batches so typing and UI stay responsive after launch',
+    ],
+  },
+  {
     version: '2.0.12',
     highlights: [
       'App config now lives in ~/.nolagmind (renamed from ~/.note-app); existing installs are migrated automatically',
