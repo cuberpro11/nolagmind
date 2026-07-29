@@ -31,7 +31,8 @@
     "2.0.11",
     "2.0.12",
     "2.0.13",
-    "2.0.14"
+    "2.0.14",
+    "2.0.15"
   ],
   "entries": {
     "1.7.9": {
@@ -153,6 +154,11 @@
       "version": "2.0.14",
       "title": "What's New in 2.0.14",
       "body": "- Faster launches on large vaults — the backlink index now persists across sessions, so unchanged notes are not rescanned every time you open the app"
+    },
+    "2.0.15": {
+      "version": "2.0.15",
+      "title": "What's New in 2.0.15",
+      "body": "- Heading fold is hierarchical — Option+Z collapses a heading and all nested headings beneath it, through the next same-level (or shallower) heading\n- Option+Cmd+Z cascade-folds ancestor headings one level per press (current → parent → grandparent…), then reopens them from the outside in (Alt+Ctrl+Z on Windows)"
     },
     "2.0.2": {
       "version": "2.0.2",
