@@ -8,6 +8,13 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: '2.0.16',
+    highlights: [
+      'First-run setup creates a fresh vault only — "Open Existing Folder" is removed from that screen so welcome notes always bootstrap; you can still open an existing folder later from the Vault modal',
+      'macOS DMG installer shows a drag arrow between the app and Applications',
+    ],
+  },
+  {
     version: '2.0.15',
     highlights: [
       'Heading fold is hierarchical — Option+Z collapses a heading and all nested headings beneath it, through the next same-level (or shallower) heading',
