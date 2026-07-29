@@ -32,7 +32,8 @@
     "2.0.12",
     "2.0.13",
     "2.0.14",
-    "2.0.15"
+    "2.0.15",
+    "2.0.16"
   ],
   "entries": {
     "1.7.9": {
@@ -159,6 +160,11 @@
       "version": "2.0.15",
       "title": "What's New in 2.0.15",
       "body": "- Heading fold is hierarchical — Option+Z collapses a heading and all nested headings beneath it, through the next same-level (or shallower) heading\n- Option+Cmd+Z cascade-folds ancestor headings one level per press (current → parent → grandparent…), then reopens them from the outside in (Alt+Ctrl+Z on Windows)"
+    },
+    "2.0.16": {
+      "version": "2.0.16",
+      "title": "What's New in 2.0.16",
+      "body": "- First-run setup creates a fresh vault only — \"Open Existing Folder\" is removed from that screen so welcome notes always bootstrap; you can still open an existing folder later from the Vault modal\n- macOS DMG installer shows a drag arrow between the app and Applications"
     },
     "2.0.2": {
       "version": "2.0.2",
