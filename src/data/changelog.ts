@@ -8,6 +8,13 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: '2.0.15',
+    highlights: [
+      'Heading fold is hierarchical — Option+Z collapses a heading and all nested headings beneath it, through the next same-level (or shallower) heading',
+      'Option+Cmd+Z cascade-folds ancestor headings one level per press (current → parent → grandparent…), then reopens them from the outside in (Alt+Ctrl+Z on Windows)',
+    ],
+  },
+  {
     version: '2.0.14',
     highlights: [
       'Faster launches on large vaults — the backlink index now persists across sessions, so unchanged notes are not rescanned every time you open the app',
