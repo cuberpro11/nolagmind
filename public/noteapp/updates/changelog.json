@@ -33,7 +33,8 @@
     "2.0.13",
     "2.0.14",
     "2.0.15",
-    "2.0.16"
+    "2.0.16",
+    "2.0.17"
   ],
   "entries": {
     "1.7.9": {
@@ -165,6 +166,11 @@
       "version": "2.0.16",
       "title": "What's New in 2.0.16",
       "body": "- First-run setup creates a fresh vault only — \"Open Existing Folder\" is removed from that screen so welcome notes always bootstrap; you can still open an existing folder later from the Vault modal\n- macOS DMG installer shows a drag arrow between the app and Applications"
+    },
+    "2.0.17": {
+      "version": "2.0.17",
+      "title": "What's New in 2.0.17",
+      "body": "- Settings → Boards: choose where completed tasks go — Stay, Top, or Bottom (unchecking moves them just outside the done group)\n- Checking off a task or subtask plays a short completion animation on the board and in Task view"
     },
     "2.0.2": {
       "version": "2.0.2",
