@@ -8,6 +8,13 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: '2.0.17',
+    highlights: [
+      'Settings → Boards: choose where completed tasks go — Stay, Top, or Bottom (unchecking moves them just outside the done group)',
+      'Checking off a task or subtask plays a short completion animation on the board and in Task view',
+    ],
+  },
+  {
     version: '2.0.16',
     highlights: [
       'First-run setup creates a fresh vault only — "Open Existing Folder" is removed from that screen so welcome notes always bootstrap; you can still open an existing folder later from the Vault modal',
