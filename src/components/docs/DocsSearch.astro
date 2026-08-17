@@ -1,0 +1,494 @@
+---
+// Client-side search over the docs collection — see src/pages/docs/search.json.ts
+// for the build-time index it fetches.
+---
+
+<div class="docsearch">
+  <button type="button" class="docsearch__trigger" id="docsearch-trigger" aria-haspopup="dialog">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7"></circle>
+      <path d="m21 21-4.3-4.3"></path>
+    </svg>
+    <span class="docsearch__trigger-text">Search docs&hellip;</span>
+    <span class="docsearch__trigger-kbd">⌘K</span>
+  </button>
+
+  <div class="docsearch__overlay" id="docsearch-overlay" hidden>
+    <div class="docsearch__panel" role="dialog" aria-modal="true" aria-label="Search documentation">
+      <div class="docsearch__bar">
+        <span class="docsearch__bar-title">search · docs</span>
+      </div>
+      <div class="docsearch__input-row">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input
+          type="text"
+          id="docsearch-input"
+          class="docsearch__input"
+          placeholder="Search titles, headings, and page text&hellip;"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+        <button type="button" class="docsearch__close" id="docsearch-close" aria-label="Close">esc</button>
+      </div>
+      <div class="docsearch__results" id="docsearch-results">
+        <p class="docsearch__hint">Start typing to search every doc — titles, headings, and body text all count.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .docsearch__trigger {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    width: 100%;
+    padding: 0.55rem 0.7rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-tertiary);
+    color: var(--text-muted);
+    font-size: 0.86rem;
+    cursor: pointer;
+    transition:
+      border-color 130ms var(--ease-out),
+      color 130ms var(--ease-out);
+  }
+
+  .docsearch__trigger:hover {
+    color: var(--text-secondary);
+    border-color: var(--accent);
+  }
+
+  .docsearch__trigger-text {
+    flex: 1;
+    text-align: left;
+  }
+
+  .docsearch__trigger-kbd {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 0.12em 0.45em;
+    border-radius: 4px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+  }
+
+  .docsearch__overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    padding: 12vh 1rem 2rem;
+    background: color-mix(in srgb, var(--bg-primary) 70%, transparent);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+
+  .docsearch__overlay[hidden] {
+    display: none;
+  }
+
+  .docsearch__overlay:not([hidden]) {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .docsearch__panel {
+    width: min(34rem, 100%);
+    max-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    overflow: hidden;
+    animation: docsearch-in 160ms var(--ease-out);
+  }
+
+  @keyframes docsearch-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.98);
+    }
+  }
+
+  .docsearch__bar {
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--bg-tertiary);
+    text-align: center;
+  }
+
+  .docsearch__bar-title {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    letter-spacing: 0.03em;
+  }
+
+  .docsearch__input-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-muted);
+  }
+
+  .docsearch__input {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text-primary);
+    font-size: 0.98rem;
+    font-family: var(--font-sans);
+  }
+
+  .docsearch__input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .docsearch__close {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    padding: 0.15em 0.5em;
+    border-radius: 4px;
+    border: 1px solid var(--border-color);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .docsearch__close:hover {
+    color: var(--text-secondary);
+    border-color: var(--accent);
+  }
+
+  .docsearch__results {
+    padding: 0.5rem;
+    overflow-y: auto;
+  }
+
+  .docsearch__hint,
+  .docsearch__empty {
+    padding: 1.3rem 0.85rem;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+  }
+
+  .docsearch__row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.2rem;
+    width: 100%;
+    text-align: left;
+    color: inherit;
+    padding: 0.5em 0.75em;
+    border-radius: 8px;
+    font-size: 0.9em;
+  }
+
+  .docsearch__row.is-active {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+
+  .docsearch__row-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .docsearch__row-title {
+    font-weight: 570;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .docsearch__row-crumb {
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .docsearch__chip {
+    font-family: var(--font-mono);
+    font-size: 0.72em;
+    padding: 0.1em 0.55em;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .docsearch__snippet {
+    color: var(--text-secondary);
+    font-size: 0.88em;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .docsearch :global(mark.demo-hl) {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    color: var(--accent);
+    border-radius: 3px;
+    padding-inline: 0.08em;
+  }
+</style>
+
+<script>
+  interface DocHeading {
+    slug: string;
+    text: string;
+  }
+
+  interface DocEntry {
+    slug: string;
+    title: string;
+    description: string;
+    category: string;
+    headings: DocHeading[];
+    text: string;
+  }
+
+  type Result = {
+    href: string;
+    docTitle: string;
+    lineTitle: string;
+    crumb: string | null;
+    snippet: string | null;
+    category: string;
+    score: number;
+  };
+
+  function buildHref(
+    slug: string,
+    anchor: string | null,
+    matchText: string | null,
+    field: 'title' | 'body' | null
+  ): string {
+    const hash = anchor ? `#${anchor}` : '';
+    const search = new URLSearchParams();
+    if (matchText) search.set('hl', matchText);
+    if (field) search.set('in', field);
+    const query = [...search].length ? `?${search.toString()}` : '';
+    return `/docs/${slug}${query}${hash}`;
+  }
+
+  let indexPromise: Promise<DocEntry[]> | null = null;
+  function loadIndex(): Promise<DocEntry[]> {
+    if (!indexPromise) {
+      indexPromise = fetch('/docs/search.json').then((r) => r.json());
+    }
+    return indexPromise;
+  }
+
+  function tier(target: string, q: string): number | null {
+    const t = target.toLowerCase();
+    if (t === q) return 0;
+    if (t.startsWith(q)) return 1;
+    const idx = t.indexOf(q);
+    return idx !== -1 ? 2 + idx / (t.length + 1) : null;
+  }
+
+  function escapeHtml(s: string): string {
+    return s
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function highlight(text: string, start: number, len: number): string {
+    if (start < 0) return escapeHtml(text);
+    return (
+      escapeHtml(text.slice(0, start)) +
+      '<mark class="demo-hl">' +
+      escapeHtml(text.slice(start, start + len)) +
+      '</mark>' +
+      escapeHtml(text.slice(start + len))
+    );
+  }
+
+  function snippetAround(text: string, idx: number, len: number, radius = 60): { snippet: string; start: number } {
+    const from = Math.max(0, idx - radius);
+    const to = Math.min(text.length, idx + len + radius);
+    const prefix = from > 0 ? '…' : '';
+    const suffix = to < text.length ? '…' : '';
+    return { snippet: prefix + text.slice(from, to) + suffix, start: idx - from + prefix.length };
+  }
+
+  function search(pages: DocEntry[], raw: string): Result[] {
+    const q = raw.trim().toLowerCase();
+    if (!q) return [];
+
+    const results: Result[] = [];
+
+    for (const p of pages) {
+      const tTier = tier(p.title, q);
+      if (tTier !== null) {
+        const idx = p.title.toLowerCase().indexOf(q);
+        const matchText = idx !== -1 ? p.title.slice(idx, idx + raw.trim().length) : null;
+        results.push({
+          href: buildHref(p.slug, null, matchText, 'title'),
+          docTitle: p.title,
+          lineTitle: highlight(p.title, idx, idx === -1 ? 0 : raw.trim().length),
+          crumb: null,
+          snippet: p.description,
+          category: p.category,
+          score: tTier,
+        });
+      }
+
+      for (const h of p.headings) {
+        const hTier = tier(h.text, q);
+        if (hTier !== null) {
+          const idx = h.text.toLowerCase().indexOf(q);
+          const matchText = idx !== -1 ? h.text.slice(idx, idx + raw.trim().length) : null;
+          results.push({
+            href: buildHref(p.slug, h.slug, matchText, null),
+            docTitle: p.title,
+            lineTitle: highlight(h.text, idx, idx === -1 ? 0 : raw.trim().length),
+            crumb: p.title,
+            snippet: null,
+            category: p.category,
+            score: 100 + hTier,
+          });
+        }
+      }
+
+      const bodyLower = p.text.toLowerCase();
+      const bIdx = bodyLower.indexOf(q);
+      if (bIdx !== -1 && tTier === null) {
+        const { snippet, start } = snippetAround(p.text, bIdx, raw.trim().length);
+        const matchText = p.text.slice(bIdx, bIdx + raw.trim().length);
+        results.push({
+          href: buildHref(p.slug, null, matchText, 'body'),
+          docTitle: p.title,
+          lineTitle: escapeHtml(p.title),
+          crumb: null,
+          snippet: highlight(snippet, start, raw.trim().length),
+          category: p.category,
+          score: 200,
+        });
+      }
+    }
+
+    results.sort((a, b) => a.score - b.score);
+    return results.slice(0, 24);
+  }
+
+  const trigger = document.getElementById('docsearch-trigger');
+  const overlay = document.getElementById('docsearch-overlay');
+  const input = document.getElementById('docsearch-input') as HTMLInputElement | null;
+  const closeBtn = document.getElementById('docsearch-close');
+  const resultsEl = document.getElementById('docsearch-results');
+
+  let activeIndex = -1;
+  let currentResults: Result[] = [];
+
+  function renderResults(results: Result[], query: string) {
+    if (!resultsEl) return;
+    currentResults = results;
+    activeIndex = results.length ? 0 : -1;
+
+    if (!query.trim()) {
+      resultsEl.innerHTML =
+        '<p class="docsearch__hint">Start typing to search every doc — titles, headings, and body text all count.</p>';
+      return;
+    }
+
+    if (!results.length) {
+      resultsEl.innerHTML = `<p class="docsearch__empty">No results for &ldquo;${escapeHtml(query)}&rdquo;.</p>`;
+      return;
+    }
+
+    resultsEl.innerHTML = results
+      .map(
+        (r, i) => `
+      <a href="${r.href}" class="docsearch__row${i === 0 ? ' is-active' : ''}" data-index="${i}">
+        <div class="docsearch__row-top">
+          <span class="docsearch__row-title">${r.crumb ? `<span class="docsearch__row-crumb">${escapeHtml(r.crumb)} › </span>` : ''}${r.lineTitle}</span>
+          <span class="docsearch__chip">${escapeHtml(r.category)}</span>
+        </div>
+        ${r.snippet ? `<span class="docsearch__snippet">${r.snippet}</span>` : ''}
+      </a>`
+      )
+      .join('');
+  }
+
+  function setActive(i: number) {
+    if (!resultsEl) return;
+    const rows = resultsEl.querySelectorAll<HTMLElement>('.docsearch__row');
+    rows.forEach((row, idx) => row.classList.toggle('is-active', idx === i));
+    rows[i]?.scrollIntoView({ block: 'nearest' });
+    activeIndex = i;
+  }
+
+  function openSearch() {
+    if (!overlay || !input) return;
+    overlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+    input.value = '';
+    renderResults([], '');
+    loadIndex();
+    requestAnimationFrame(() => input.focus());
+  }
+
+  function closeSearch() {
+    if (!overlay) return;
+    overlay.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  trigger?.addEventListener('click', openSearch);
+  closeBtn?.addEventListener('click', closeSearch);
+
+  overlay?.addEventListener('click', (e) => {
+    if (e.target === overlay) closeSearch();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const isOpen = overlay && !overlay.hidden;
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      isOpen ? closeSearch() : openSearch();
+      return;
+    }
+    if (!isOpen) return;
+
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeSearch();
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (currentResults.length) setActive((activeIndex + 1) % currentResults.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (currentResults.length) setActive((activeIndex - 1 + currentResults.length) % currentResults.length);
+    } else if (e.key === 'Enter') {
+      const target = currentResults[activeIndex];
+      if (target) window.location.href = target.href;
+    }
+  });
+
+  let debounceHandle: ReturnType<typeof setTimeout> | undefined;
+  input?.addEventListener('input', () => {
+    const value = input.value;
+    clearTimeout(debounceHandle);
+    debounceHandle = setTimeout(async () => {
+      const pages = await loadIndex();
+      renderResults(search(pages, value), value);
+    }, 40);
+  });
+</script>

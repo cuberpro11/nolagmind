@@ -1,6 +1,7 @@
 ---
-import Base from '../../layouts/Base.astro';
-import DocsSearch from '../../components/DocsSearch.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/ui/PageHeader.astro';
+import DocsSearch from '../../components/docs/DocsSearch.astro';
 import { getCollection } from 'astro:content';
 import { site } from '../../data/site';
 
@@ -29,131 +30,107 @@ for (const p of pages) {
     groups.push({ category: p.data.category, pages: [p] });
   }
 }
+
+const description = `Usage and feature documentation for ${site.name} — every feature, every keyboard shortcut, and the systems behind them.`;
 ---
 
-<Base
-  title={`Docs · ${site.name}`}
-  description={`Usage and feature documentation for ${site.appName} — every feature, every keyboard shortcut, and the systems behind them.`}
+<BaseLayout
+  title="Docs"
+  description={description}
+  path="/docs"
+  image="/og/docs.png"
+  breadcrumbs={[{ name: 'Docs', path: '/docs' }]}
 >
-  <section class="docshome section">
-    <div class="container docshome__inner">
-      <p class="tick-label" data-reveal>
-        <span class="tick-accent">[docs]</span> how it all works
-      </p>
-      <h1 class="display docshome__title" data-reveal style="--reveal-delay: 60ms">
-        Docs.
-      </h1>
-      <p class="docshome__sub" data-reveal style="--reveal-delay: 110ms">
-        Everything you need to use {site.appName} well — every feature, every keyboard
-        shortcut, and a few notes on why it's built the way it is. New here? Start with
-        Getting Started below.
-      </p>
+  <PageHeader
+    title="Docs."
+    lede={`Everything you need to use ${site.name} well — every feature, every keyboard shortcut, and a few notes on why it's built the way it is. New here? Start with Getting Started below.`}
+    breadcrumbs={[{ name: 'Docs', path: '/docs' }]}
+  >
+    <div class="docshome__search">
+      <DocsSearch />
+    </div>
+  </PageHeader>
 
-      <div class="docshome__search" data-reveal style="--reveal-delay: 130ms">
-        <DocsSearch />
-      </div>
+  <section class="section shell docshome">
+    <div class="docshome__principles">
+      {
+        principles.map((p) => (
+          <div class="docshome__principle">
+            <h2 class="docshome__principle-name">{p.name}</h2>
+            <p class="docshome__principle-blurb">{p.blurb}</p>
+          </div>
+        ))
+      }
+    </div>
 
-      <div class="docshome__principles" data-reveal style="--reveal-delay: 150ms">
-        {
-          principles.map((p) => (
-            <div class="docshome__principle">
-              <h2 class="docshome__principle-name">{p.name}</h2>
-              <p class="docshome__principle-blurb">{p.blurb}</p>
+    <div class="docshome__groups">
+      {
+        groups.map((group) => (
+          <div class="docshome__group">
+            <div class="docshome__group-head">
+              <h2 class="docshome__group-name">{group.category}</h2>
+              {categoryBlurbs[group.category] && (
+                <p class="docshome__group-blurb">{categoryBlurbs[group.category]}</p>
+              )}
             </div>
-          ))
-        }
-      </div>
-
-      <div class="docshome__groups">
-        {
-          groups.map((group, gi) => (
-            <div
-              class="docshome__group"
-              data-reveal
-              style={`--reveal-delay: ${Math.min(gi * 60, 240)}ms`}
-            >
-              <div class="docshome__group-head">
-                <h2 class="docshome__group-name">{group.category}</h2>
-                {categoryBlurbs[group.category] && (
-                  <p class="docshome__group-blurb">{categoryBlurbs[group.category]}</p>
-                )}
-              </div>
-              <div class="docshome__grid">
-                {group.pages.map((p, i) => (
-                  <a href={`/docs/${p.id}`} class="docshome__card">
-                    <span class="docshome__card-index">{String(i + 1).padStart(2, '0')}</span>
-                    <h3 class="docshome__card-title">{p.data.title}</h3>
-                    <p class="docshome__card-desc">{p.data.description}</p>
-                  </a>
-                ))}
-              </div>
+            <div class="docshome__grid">
+              {group.pages.map((p, i) => (
+                <a href={`/docs/${p.id}`} class="docshome__card">
+                  <span class="docshome__card-index">{String(i + 1).padStart(2, '0')}</span>
+                  <h3 class="docshome__card-title">{p.data.title}</h3>
+                  <p class="docshome__card-desc">{p.data.description}</p>
+                </a>
+              ))}
             </div>
-          ))
-        }
-      </div>
+          </div>
+        ))
+      }
+    </div>
 
-      <div class="docshome__cta hairline-top" data-reveal>
-        <p class="docshome__cta-text">Still stuck, or want to ask something directly?</p>
-        <div class="docshome__cta-actions">
-          <a href={site.discordUrl} target="_blank" rel="noopener" class="keycap">
-            ask anything on discord
-          </a>
-          <a href="/" class="keycap keycap--quiet">&larr; back home</a>
-        </div>
+    <div class="docshome__cta">
+      <p class="docshome__cta-text">Still stuck, or want to ask something directly?</p>
+      <div class="docshome__cta-actions">
+        <a href={site.discordUrl} target="_blank" rel="noopener" class="docshome__btn">
+          Ask on Discord
+        </a>
+        <a href="/" class="docshome__btn docshome__btn--quiet">&larr; Back home</a>
       </div>
     </div>
   </section>
-</Base>
+</BaseLayout>
 
 <style>
-  .docshome__inner {
-    max-width: 62rem;
-  }
-
-  .docshome__title {
-    margin-top: 1.2rem;
-    font-size: clamp(2.2rem, 6vw, 3.6rem);
-  }
-
-  .docshome__sub {
-    margin-top: 1.2rem;
-    color: var(--text-2);
-    max-width: 42em;
-    text-wrap: pretty;
-  }
-
   .docshome__search {
-    margin-top: 1.6rem;
+    margin-top: 1.5rem;
     max-width: 22rem;
   }
 
   .docshome__principles {
-    margin-top: 3rem;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 1px;
-    background: var(--border);
-    border: 1px solid var(--border);
+    background: var(--border-color);
+    border: 1px solid var(--border-color);
     border-radius: 12px;
     overflow: hidden;
   }
 
   .docshome__principle {
     padding: 1.2rem 1.3rem;
-    background: var(--surface);
+    background: var(--bg-secondary);
   }
 
   .docshome__principle-name {
     font-size: 0.92rem;
     font-weight: 620;
     letter-spacing: -0.01em;
-    color: var(--accent-text);
+    color: var(--accent);
   }
 
   .docshome__principle-blurb {
     margin-top: 0.5rem;
     font-size: 0.86rem;
-    color: var(--text-2);
+    color: var(--text-secondary);
     line-height: 1.5;
   }
 
@@ -178,7 +155,7 @@ for (const p of pages) {
 
   .docshome__group-blurb {
     font-size: 0.88rem;
-    color: var(--text-2);
+    color: var(--text-secondary);
   }
 
   .docshome__grid {
@@ -191,8 +168,8 @@ for (const p of pages) {
   .docshome__card {
     display: block;
     padding: 1.3rem 1.4rem;
-    background: var(--surface);
-    border: 1px solid var(--border);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
     border-radius: 12px;
     color: inherit;
     transition:
@@ -208,7 +185,7 @@ for (const p of pages) {
   .docshome__card-index {
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    color: var(--muted);
+    color: var(--text-muted);
   }
 
   .docshome__card-title {
@@ -219,19 +196,20 @@ for (const p of pages) {
   }
 
   .docshome__card:hover .docshome__card-title {
-    color: var(--accent-text);
+    color: var(--accent);
   }
 
   .docshome__card-desc {
     margin-top: 0.45rem;
     font-size: 0.88rem;
-    color: var(--text-2);
+    color: var(--text-secondary);
     line-height: 1.5;
   }
 
   .docshome__cta {
     margin-top: 3.5rem;
     padding-top: 2rem;
+    border-top: 1px solid var(--border-color);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -240,7 +218,7 @@ for (const p of pages) {
   }
 
   .docshome__cta-text {
-    color: var(--text-2);
+    color: var(--text-secondary);
     font-size: 0.94rem;
   }
 
@@ -248,6 +226,24 @@ for (const p of pages) {
     display: flex;
     gap: 0.9rem;
     flex-wrap: wrap;
+  }
+
+  .docshome__btn {
+    padding: 0.5rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+    font-size: 0.88rem;
+    color: var(--text-primary);
+    transition: border-color 130ms var(--ease-out);
+  }
+
+  .docshome__btn:hover {
+    border-color: var(--accent);
+  }
+
+  .docshome__btn--quiet {
+    color: var(--text-secondary);
   }
 
   @media (max-width: 720px) {

@@ -1,0 +1,175 @@
+---
+import Logo from './Logo.astro';
+import { site } from '../../data/site';
+import { comparisons } from '../../data/comparisons';
+
+const productLinks = [
+  { href: '/download', label: 'Download' },
+  { href: '/changelog', label: 'Changelog' },
+  { href: '/docs', label: 'Docs' },
+  { href: '/blog', label: 'Blog' },
+];
+
+const compareLinks = comparisons.map((c) => ({
+  href: `/vs/${c.slug}`,
+  label: `vs ${c.other}`,
+}));
+
+// Split into two roughly-even reading columns instead of one long list.
+const compareMid = Math.ceil(compareLinks.length / 2);
+const compareCols = [compareLinks.slice(0, compareMid), compareLinks.slice(compareMid)];
+
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="shell footer__inner">
+    <div class="footer__brand">
+      <a href="/" aria-label={`${site.name} home`}>
+        <Logo size={30} withWordmark />
+      </a>
+      <p class="footer__tag">{site.shortDescription}</p>
+    </div>
+
+    <div class="footer__cols">
+      <div class="footer__col">
+        <h2 class="footer__col-title">Product</h2>
+        <ul>
+          {productLinks.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="footer__col footer__col--compare">
+        <h2 class="footer__col-title"><a href="/vs">Compare</a></h2>
+        <div class="footer__compare-cols">
+          {compareCols.map((col) => (
+            <ul>
+              {col.map((link) => (
+                <li>
+                  <a href={link.href}>{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="shell footer__base">
+    <p>© {year} {site.name}</p>
+    <p class="footer__version">
+      <a href="/changelog">v{site.version}</a> · {site.requirements.os} · {site.requirements.arch}
+    </p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--border-color);
+    padding-block: 3.5rem 2rem;
+    background: var(--bg-secondary);
+  }
+
+  .footer__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr);
+    gap: 3rem;
+  }
+
+  .footer__tag {
+    margin-top: 1rem;
+    max-width: 32ch;
+    font-size: 0.9063rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  .footer__cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 2rem;
+  }
+
+  .footer__col-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.875rem;
+  }
+
+  .footer__col-title a {
+    color: inherit;
+    transition: color 0.18s var(--ease-out);
+  }
+
+  .footer__col-title a:hover {
+    color: var(--accent);
+  }
+
+  .footer__compare-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem 1.5rem;
+  }
+
+  .footer__col ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .footer__col a {
+    font-size: 0.9063rem;
+    color: var(--text-secondary);
+    transition: color 0.18s var(--ease-out);
+  }
+
+  .footer__col a:hover {
+    color: var(--accent);
+  }
+
+  .footer__base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-color);
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+
+  .footer__version a:hover {
+    color: var(--accent);
+  }
+
+  @media (max-width: 780px) {
+    .footer__inner {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .footer__cols {
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+    }
+
+    .footer__compare-cols {
+      gap: 0.625rem 1rem;
+    }
+  }
+</style>

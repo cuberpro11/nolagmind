@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/ui/PageHeader.astro';
+import { comparisons } from '../../data/comparisons';
+import { site } from '../../data/site';
+
+/**
+ * The hub for /vs/*. Also the breadcrumb target every comparison page points
+ * its "Compare" crumb at, so this page existing is what makes that trail true.
+ */
+const names = comparisons.map((c) => c.other);
+const description =
+  `How ${site.name} compares to ${names.slice(0, -1).join(', ')}, and ${names.at(-1)}. ` +
+  `${comparisons.length} side-by-side comparisons, each one plain about what the other app does better.`;
+---
+
+<BaseLayout
+  title="Compare"
+  description={description}
+  path="/vs"
+  image="/og/vs.png"
+  breadcrumbs={[{ name: 'Compare', path: '/vs' }]}
+>
+  <PageHeader
+    title={`${site.name} vs everything else.`}
+    lede={`${comparisons.length} side-by-side comparisons against the note apps people actually switch from — including where each of them wins.`}
+    breadcrumbs={[{ name: 'Compare', path: '/vs' }]}
+  />
+
+  <section class="section shell">
+    <ul class="hub__grid">
+      {
+        comparisons.map((c) => (
+          <li>
+            <a class="hub__card" href={`/vs/${c.slug}`}>
+              <h2 class="hub__name">
+                {site.name} vs {c.other}
+              </h2>
+              <p class="hub__deck">{c.deck}</p>
+              <span class="hub__more" aria-hidden="true">Read the comparison →</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .hub__grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+    gap: 1.25rem;
+  }
+
+  .hub__card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    height: 100%;
+    padding: 1.625rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background: var(--bg-secondary);
+    transition: border-color 0.18s var(--ease-out);
+  }
+
+  .hub__card:hover {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border-color));
+  }
+
+  .hub__name {
+    font-size: 1.125rem;
+    letter-spacing: -0.02em;
+  }
+
+  .hub__card:hover .hub__name {
+    color: var(--accent);
+  }
+
+  .hub__deck {
+    font-size: 0.9063rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  .hub__more {
+    margin-top: auto;
+    padding-top: 0.25rem;
+    font-size: 0.8125rem;
+    color: var(--accent);
+  }
+</style>

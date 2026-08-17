@@ -1,0 +1,115 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DownloadButton from '../components/ui/DownloadButton.astro';
+
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/docs', label: 'Docs' },
+  { href: '/blog', label: 'Blog' },
+  { href: '/download', label: 'Download' },
+  { href: '/changelog', label: 'Changelog' },
+];
+---
+
+<BaseLayout
+  title="Page not found"
+  description="That page does not exist."
+  path="/404"
+  noindex
+>
+  <section class="nf">
+    <div class="shell nf__inner">
+      <p class="nf__code">404</p>
+      <h1 class="nf__title">Nothing here.</h1>
+      <p class="nf__lede">
+        In the app you would press <kbd>⌘O</kbd> and find it in about a keystroke.
+        On the web you get a list.
+      </p>
+
+      <nav class="nf__links" aria-label="Suggested pages">
+        {links.map((link) => <a href={link.href}>{link.label}</a>)}
+      </nav>
+
+      <div class="nf__cta">
+        <DownloadButton size="md" />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    display: flex;
+    align-items: center;
+    min-height: 68vh;
+    padding-block: 4rem;
+  }
+
+  .nf__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .nf__code {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+  }
+
+  .nf__title {
+    margin-top: 1rem;
+    font-size: clamp(2.5rem, 7vw, 4rem);
+    letter-spacing: -0.04em;
+  }
+
+  .nf__lede {
+    margin-top: 1rem;
+    max-width: 44ch;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--text-secondary);
+  }
+
+  .nf__lede kbd {
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    padding: 0.125rem 0.375rem;
+    border-radius: 0.25rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-bottom-width: 2px;
+    color: var(--text-primary);
+  }
+
+  .nf__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 2rem;
+  }
+
+  .nf__links a {
+    padding: 0.4375rem 0.875rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    transition:
+      border-color 0.2s var(--ease-out),
+      color 0.2s var(--ease-out);
+  }
+
+  .nf__links a:hover {
+    border-color: var(--accent);
+    color: var(--text-primary);
+  }
+
+  .nf__cta {
+    margin-top: 2.5rem;
+  }
+</style>

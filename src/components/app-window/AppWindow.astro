@@ -1,0 +1,218 @@
+---
+import Sidebar from './Sidebar.astro';
+
+/**
+ * The app recreated in HTML/CSS rather than screenshotted.
+ *
+ * Why: it retints live with the theme picker (it reads the same 11 CSS
+ * variables the product does), it animates, it stays crisp at any density, its
+ * text is real text for crawlers and screen readers, and it never goes stale
+ * between releases. A PNG could do none of those.
+ *
+ * Slots: default = the main pane area. `overlay` = anything floating above it
+ * (the search palette).
+ */
+interface Props {
+  /** Show the file-tree sidebar. Hidden automatically on narrow screens. */
+  sidebar?: boolean;
+  /** Highlight this note in the sidebar tree. */
+  activeNote?: string;
+  /** Notes a demo creates mid-loop: their tree rows render hidden. */
+  draftNotes?: string[];
+  /** Workspace tabs. They sit inside the content column, right of the sidebar. */
+  tabs?: string[];
+  activeTab?: number;
+  /** Adds a soft accent glow behind the window. */
+  glow?: boolean;
+  class?: string;
+}
+
+const {
+  sidebar = true,
+  activeNote = 'Deadlift form cues',
+  draftNotes,
+  tabs = ['Notes', 'Fitness'],
+  activeTab = 0,
+  glow = true,
+  class: className = '',
+} = Astro.props;
+---
+
+{/*
+  No title bar. The real window is `titleBarStyle: "Transparent"` with
+  `hiddenTitle: true` (src-tauri/tauri.conf.json), so macOS draws nothing but
+  the traffic lights, floating over the app's own background. Adding a titled
+  chrome strip here would be inventing a control the product does not have.
+*/}
+<div class:list={['win', className]} data-app-window>
+  {glow && <div class="win__glow" aria-hidden="true" />}
+
+  <div class="win__frame">
+    <div class="win__lights" aria-hidden="true">
+      <span style="--light:#ff5f57"></span>
+      <span style="--light:#febc2e"></span>
+      <span style="--light:#28c840"></span>
+    </div>
+
+    <div class="win__body">
+      {sidebar && <Sidebar activeNote={activeNote} draftNotes={draftNotes} />}
+
+      <div class="win__main">
+        {
+          tabs.length > 0 && (
+            <div class="win__tabs" role="presentation">
+              {tabs.map((tab, i) => (
+                <span class:list={['win__tab', i === activeTab && 'is-active']}>{tab}</span>
+              ))}
+            </div>
+          )
+        }
+        <div class="win__panes">
+          <slot />
+        </div>
+      </div>
+    </div>
+
+    <slot name="overlay" />
+  </div>
+</div>
+
+<style>
+  .win {
+    position: relative;
+    width: 100%;
+  }
+
+  .win__glow {
+    position: absolute;
+    inset: 8% 12% 22%;
+    background: var(--accent);
+    filter: blur(70px);
+    opacity: 0.22;
+    border-radius: 50%;
+    pointer-events: none;
+    transition: background-color 0.4s var(--ease-out);
+  }
+
+  .win__frame {
+    position: relative;
+    border: 1px solid var(--border-color);
+    border-radius: 0.875rem;
+    overflow: hidden;
+    background: var(--bg-primary);
+    box-shadow:
+      0 1px 0 0 color-mix(in srgb, #fff 8%, transparent) inset,
+      0 30px 70px -24px rgb(0 0 0 / 0.55),
+      0 8px 24px -12px rgb(0 0 0 / 0.4);
+    transition:
+      background-color 0.4s var(--ease-out),
+      border-color 0.4s var(--ease-out);
+  }
+
+  /* --- Traffic lights --------------------------------------------------- */
+  /* The transparent titlebar reserves this strip but paints nothing into it,
+     so it is the window background with the native lights sitting on top —
+     no fill of its own, no border, no title. `set_window_decorator_color`
+     keeps the real one matching --bg-primary, which is what we do here. */
+  .win__lights {
+    display: flex;
+    align-items: center;
+    gap: 0.4375rem;
+    height: 1.75rem;
+    padding-inline: 0.8125rem;
+    background: var(--bg-primary);
+    transition: background-color 0.4s var(--ease-out);
+  }
+
+  .win__lights span {
+    width: 0.6875rem;
+    height: 0.6875rem;
+    border-radius: 50%;
+    background: var(--light);
+  }
+
+  /* --- Body ------------------------------------------------------------ */
+  .win__body {
+    position: relative;
+    display: flex;
+    min-height: 0;
+    height: var(--win-h, 25rem);
+  }
+
+  .win__main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-primary);
+  }
+
+  /* Tab bar geometry from the app's TabBar.css: 34px tall, square tabs split
+     by 1px verticals, the active one filled lighter with a 2px accent underline.
+     It spans the content column only, never the full window. */
+  .win__tabs {
+    display: flex;
+    align-items: stretch;
+    height: 2.125rem;
+    flex: none;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color 0.4s var(--ease-out);
+  }
+
+  .win__tab {
+    position: relative;
+    display: flex;
+    align-items: center;
+    max-width: 13.75rem;
+    padding-inline: 0.75rem;
+    border-right: 1px solid var(--border-color);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .win__tab.is-active {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+  }
+
+  .win__tab.is-active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--accent);
+    transition: background-color 0.4s var(--ease-out);
+  }
+
+  .win__panes {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* --- Responsive ------------------------------------------------------ */
+  @media (max-width: 780px) {
+    .win__body {
+      height: var(--win-h-sm, 20rem);
+    }
+
+    .win__frame {
+      border-radius: 0.75rem;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .win__tabs {
+      height: 1.875rem;
+    }
+  }
+</style>

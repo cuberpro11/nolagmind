@@ -1,12 +1,29 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-
 import sitemap from '@astrojs/sitemap';
+import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
   site: 'https://nolagmind.com',
-  integrations: [sitemap()],
+  output: 'static',
+  trailingSlash: 'ignore',
+  integrations: [
+    sitemap({
+      // Release artifacts and binaries are not pages.
+      filter: (page) => !page.includes('/noteapp/') && !page.includes('/downloads/'),
+    }),
+  ],
+  vite: {
+    plugins: [tailwindcss()],
+  },
+  build: {
+    inlineStylesheets: 'auto',
+  },
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'hover',
+  },
   redirects: {
     '/blog/first_post': '/blog',
     '/blog/seccond_post': '/blog/the-no-click-principle',

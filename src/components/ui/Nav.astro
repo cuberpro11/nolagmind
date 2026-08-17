@@ -1,0 +1,245 @@
+---
+import Logo from './Logo.astro';
+import DownloadButton from './DownloadButton.astro';
+import { site } from '../../data/site';
+
+const links = [
+  { href: '/#command-bar', label: 'Features' },
+  { href: '/docs', label: 'Docs' },
+  { href: '/blog', label: 'Blog' },
+  { href: '/changelog', label: 'Changelog' },
+];
+
+const path = Astro.url.pathname;
+---
+
+<header class="nav" data-nav>
+  <div class="nav__inner shell">
+    <a class="nav__brand" href="/" aria-label={`${site.name} home`}>
+      <Logo size={30} withWordmark />
+    </a>
+
+    <nav class="nav__links" aria-label="Primary">
+      {
+        links.map((link) => (
+          <a
+            href={link.href}
+            class="nav__link"
+            aria-current={
+              !link.href.startsWith('/#') &&
+              (path === link.href || path.startsWith(`${link.href}/`))
+                ? 'page'
+                : undefined
+            }
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="nav__cta">
+      <DownloadButton size="sm" label="Download" />
+    </div>
+
+    <button
+      class="nav__toggle"
+      type="button"
+      data-nav-toggle
+      aria-expanded="false"
+      aria-controls="nav-sheet"
+    >
+      <span class="sr-only">Menu</span>
+      <span class="nav__bars" aria-hidden="true"></span>
+    </button>
+  </div>
+
+  <div class="nav__sheet" id="nav-sheet" data-nav-sheet>
+    <nav class="nav__sheet-links" aria-label="Mobile">
+      {links.map((link) => <a href={link.href}>{link.label}</a>)}
+      <a href="/download">Download</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid transparent;
+    transition:
+      border-color 0.3s var(--ease-out),
+      background-color 0.3s var(--ease-out),
+      backdrop-filter 0.3s var(--ease-out);
+  }
+
+  .nav[data-scrolled] {
+    border-bottom-color: var(--border-color);
+    background: color-mix(in srgb, var(--bg-primary) 78%, transparent);
+    backdrop-filter: blur(14px) saturate(1.4);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  }
+
+  .nav__inner {
+    height: var(--nav-h);
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .nav__brand {
+    flex: none;
+    display: inline-flex;
+  }
+
+  .nav__links {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-left: auto;
+  }
+
+  .nav__link {
+    position: relative;
+    padding: 0.4375rem 0.75rem;
+    border-radius: 0.5rem;
+    font-size: 0.9063rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition:
+      color 0.18s var(--ease-out),
+      background-color 0.18s var(--ease-out);
+  }
+
+  .nav__link::after {
+    content: '';
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.3125rem;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transition: transform 0.2s var(--ease-out);
+  }
+
+  .nav__link:hover::after,
+  .nav__link[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+
+  .nav__link:hover,
+  .nav__link[aria-current='page'] {
+    color: var(--text-primary);
+    background: var(--bg-hover);
+  }
+
+  .nav__cta {
+    flex: none;
+  }
+
+  .nav__toggle {
+    display: none;
+    margin-left: auto;
+    width: 2.5rem;
+    height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-color);
+    border-radius: 0.625rem;
+    background: var(--bg-secondary);
+    cursor: pointer;
+  }
+
+  /* Three bars that morph into an X when the sheet is open. */
+  .nav__bars,
+  .nav__bars::before,
+  .nav__bars::after {
+    display: block;
+    width: 1rem;
+    height: 1.5px;
+    border-radius: 2px;
+    background: var(--text-primary);
+    transition: transform 0.3s var(--ease-out), opacity 0.2s linear;
+  }
+
+  .nav__bars::before,
+  .nav__bars::after {
+    content: '';
+    position: absolute;
+  }
+
+  .nav__bars::before {
+    transform: translateY(-5px);
+  }
+
+  .nav__bars::after {
+    transform: translateY(5px);
+  }
+
+  [data-nav-toggle][aria-expanded='true'] .nav__bars {
+    background: transparent;
+  }
+
+  [data-nav-toggle][aria-expanded='true'] .nav__bars::before {
+    transform: rotate(45deg);
+  }
+
+  [data-nav-toggle][aria-expanded='true'] .nav__bars::after {
+    transform: rotate(-45deg);
+  }
+
+  .nav__sheet {
+    display: none;
+    overflow: hidden;
+    max-height: 0;
+    border-bottom: 1px solid transparent;
+    background: var(--bg-secondary);
+    transition:
+      max-height 0.35s var(--ease-out),
+      border-color 0.35s var(--ease-out);
+  }
+
+  .nav__sheet[data-open] {
+    max-height: 24rem;
+    border-bottom-color: var(--border-color);
+  }
+
+  .nav__sheet-links {
+    display: flex;
+    flex-direction: column;
+    padding: 0.5rem 1.125rem 1.25rem;
+  }
+
+  .nav__sheet-links a {
+    padding: 0.875rem 0.5rem;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .nav__sheet-links a:last-child {
+    border-bottom: 0;
+    color: var(--accent);
+  }
+
+  @media (max-width: 880px) {
+    .nav__links,
+    .nav__cta {
+      display: none;
+    }
+
+    .nav__toggle,
+    .nav__sheet {
+      display: block;
+    }
+
+    .nav__toggle {
+      display: inline-flex;
+      position: relative;
+    }
+  }
+</style>

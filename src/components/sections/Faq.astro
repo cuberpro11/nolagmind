@@ -1,0 +1,60 @@
+---
+import FaqList from '../ui/FaqList.astro';
+import { faq } from '../../data/faq';
+
+/**
+ * The homepage FAQ. The accordion itself lives in ui/FaqList.astro, which the
+ * comparison pages reuse with their own questions.
+ *
+ * The same content feeds FAQPage JSON-LD, so the page rendering this must pass
+ * `faqItems={faq}` to BaseLayout.
+ */
+---
+
+<section class="faq section" id="faq">
+  <div class="shell faq__inner">
+    <div class="faq__head" data-reveal="blur">
+      <h2 class="faq__title">Frequently asked.</h2>
+    </div>
+
+    <div data-reveal>
+      <FaqList items={faq} name="faq" openFirst />
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq {
+    border-top: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+  }
+
+  .faq__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.6fr);
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .faq__title {
+    margin-top: 0;
+    font-size: clamp(1.875rem, 3.8vw, 2.75rem);
+    letter-spacing: -0.035em;
+  }
+
+  .faq__head {
+    position: sticky;
+    top: calc(var(--nav-h) + 2rem);
+  }
+
+  @media (max-width: 860px) {
+    .faq__inner {
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+    }
+
+    .faq__head {
+      position: static;
+    }
+  }
+</style>

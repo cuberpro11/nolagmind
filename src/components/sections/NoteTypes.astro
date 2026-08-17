@@ -1,0 +1,236 @@
+---
+import AppWindow from '../app-window/AppWindow.astro';
+import EditorPane from '../app-window/EditorPane.astro';
+import BoardPane from '../app-window/BoardPane.astro';
+import MindMapPane from '../app-window/MindMapPane.astro';
+
+/**
+ * Segmented control that morphs the window between the three note types. All
+ * three panes are in the DOM; only the visible one changes, so the copy for
+ * each is always crawlable.
+ */
+const views = [
+  {
+    id: 'markdown',
+    label: 'Markdown',
+    title: 'A note',
+    body: 'WYSIWYG Markdown over a plain .md file, with frontmatter properties you define yourself.',
+  },
+  {
+    id: 'mindmap',
+    label: 'Mind map',
+    title: 'A mind map',
+    body: 'A canvas of connected nodes, each one accepting live Markdown. Grow it right or down.',
+  },
+  {
+    id: 'board',
+    label: 'Board',
+    title: 'A board',
+    body: 'Tasks with labels, priority, due dates, and blockers. A Task view gathers them vault-wide.',
+  },
+];
+---
+
+<section class="nt section" data-note-types>
+  <div class="shell">
+    <div class="nt__head" data-reveal="blur">
+      <h2 class="nt__title">Three kinds of note. One vault.</h2>
+      <p class="lede nt__lede">
+        Mind maps and boards are not a separate mode. Same folder, same sidebar, same
+        search. <kbd>⌘D</kbd> opens today's daily note in the same vault.
+      </p>
+    </div>
+
+    <div class="nt__switch" role="tablist" aria-label="Note types" data-reveal>
+      {
+        views.map((v, i) => (
+          <button
+            class="nt__tab"
+            type="button"
+            role="tab"
+            data-view={v.id}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+          >
+            {v.label}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="nt__body" data-reveal="scale">
+      <div class="nt__stage">
+        <AppWindow tabs={['Notes']} activeNote="Deadlift form cues" class="nt__win">
+          <div class="nt__pane" data-pane="markdown">
+            <EditorPane title="Deadlift form cues" />
+          </div>
+          <div class="nt__pane" data-pane="mindmap" hidden>
+            <MindMapPane />
+          </div>
+          <div class="nt__pane" data-pane="board" hidden>
+            <BoardPane />
+          </div>
+        </AppWindow>
+      </div>
+
+      <div class="nt__copy">
+        {
+          views.map((v, i) => (
+            <div class="nt__desc" data-desc={v.id} hidden={i !== 0}>
+              <h3>{v.title}</h3>
+              <p>{v.body}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .nt {
+    border-top: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+  }
+
+  .nt__head {
+    text-align: center;
+    max-width: 46rem;
+    margin-inline: auto;
+  }
+
+  .nt__title {
+    margin-top: 0;
+    font-size: clamp(2rem, 4.6vw, 3.25rem);
+    letter-spacing: -0.035em;
+  }
+
+  .nt__lede {
+    margin-top: 1rem;
+  }
+
+  .nt__lede kbd {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    padding: 0.125rem 0.375rem;
+    border-radius: 0.25rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-bottom-width: 2px;
+    color: var(--text-primary);
+  }
+
+  .nt__switch {
+    display: inline-flex;
+    gap: 0.25rem;
+    margin: 2.25rem auto 0;
+    padding: 0.25rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-primary);
+    /* Centre the inline-flex track. */
+    display: flex;
+    width: fit-content;
+  }
+
+  .nt__tab {
+    padding: 0.5rem 1.125rem;
+    border-radius: 999px;
+    border: 0;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color 0.25s var(--ease-out),
+      color 0.25s var(--ease-out),
+      transform 0.2s var(--ease-spring);
+  }
+
+  .nt__tab:hover {
+    color: var(--text-primary);
+  }
+
+  .nt__tab:hover:not([aria-selected='true']) {
+    transform: scale(1.02);
+  }
+
+  .nt__tab[aria-selected='true'] {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .nt__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: center;
+    margin-top: 2.25rem;
+  }
+
+  .nt__win {
+    --win-h: 22rem;
+    --win-h-sm: 17rem;
+  }
+
+  /* Panes fill the window's pane area. */
+  .nt__pane {
+    flex: 1;
+    display: flex;
+    min-width: 0;
+    animation: nt-in 0.4s var(--ease-out);
+  }
+
+  .nt__pane[hidden] {
+    display: none;
+  }
+
+  @keyframes nt-in {
+    from {
+      opacity: 0;
+      transform: scale(0.985);
+    }
+  }
+
+  .nt__desc h3 {
+    font-size: 1.375rem;
+  }
+
+  .nt__desc p {
+    margin-top: 0.75rem;
+    font-size: 0.9688rem;
+    line-height: 1.7;
+    color: var(--text-secondary);
+  }
+
+  .nt__desc[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 940px) {
+    .nt__body {
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+    }
+
+    .nt__copy {
+      text-align: center;
+      max-width: 40ch;
+      margin-inline: auto;
+    }
+  }
+
+  @media (max-width: 460px) {
+    .nt__tab {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.8125rem;
+    }
+  }
+</style>
+
+<script>
+  import { initNoteTypes } from '../../scripts/note-types';
+  initNoteTypes();
+</script>

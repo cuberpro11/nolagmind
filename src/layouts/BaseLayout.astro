@@ -1,0 +1,112 @@
+---
+import '../styles/global.css';
+import SEO from '../components/seo/SEO.astro';
+import JsonLd from '../components/seo/JsonLd.astro';
+import Nav from '../components/ui/Nav.astro';
+import Footer from '../components/ui/Footer.astro';
+import { defaultTheme } from '../data/themes';
+import type { FaqItem } from '../data/faq';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  image?: string;
+  noindex?: boolean;
+  /** FAQ items to emit as FAQPage JSON-LD. Only pass from a page that renders them. */
+  faqItems?: FaqItem[];
+  breadcrumbs?: Array<{ name: string; path: string }>;
+  /** ISO date. Switches the page to og:type=article. */
+  publishedTime?: string;
+  /** Emits an Article node in the JSON-LD graph. */
+  article?: {
+    headline: string;
+    description?: string;
+    dateModified: string;
+    datePublished?: string;
+  };
+}
+
+const {
+  title,
+  description,
+  path,
+  image,
+  noindex,
+  faqItems,
+  breadcrumbs = [],
+  publishedTime,
+  article,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content={defaultTheme.colors['--bg-primary']} />
+
+    <SEO {title} {description} {path} {image} {noindex} {publishedTime} />
+    <JsonLd {path} {faqItems} {breadcrumbs} {article} />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <link
+      rel="preload"
+      href="/fonts/inter-variable.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    {/*
+      Runs before first paint: swaps `no-js` for `js` so CSS can rely on it, and
+      re-applies the visitor's saved theme so the page never flashes the default
+      palette first. Kept inline and tiny for exactly that reason.
+    */}
+    <script is:inline>
+      (function () {
+        var el = document.documentElement;
+        el.classList.remove('no-js');
+        el.classList.add('js');
+        try {
+          var saved = localStorage.getItem('nlm-theme-vars');
+          if (saved) {
+            var vars = JSON.parse(saved);
+            for (var k in vars) el.style.setProperty(k, vars[k]);
+            var bg = vars['--bg-primary'];
+            if (bg) {
+              var meta = document.querySelector('meta[name="theme-color"]');
+              if (meta) meta.setAttribute('content', bg);
+            }
+          }
+        } catch (e) {
+          /* A corrupt value must never block rendering. */
+        }
+      })();
+    </script>
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Nav />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      import { initReveal } from '../scripts/reveal';
+      import { initThemeSwitcher } from '../scripts/theme';
+      import { initNav } from '../scripts/nav';
+
+      initReveal();
+      initThemeSwitcher();
+      initNav();
+    </script>
+  </body>
+</html>

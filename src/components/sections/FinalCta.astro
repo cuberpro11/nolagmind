@@ -1,0 +1,71 @@
+---
+import DownloadButton from '../ui/DownloadButton.astro';
+---
+
+<section class="fc">
+  <div class="fc__glow" aria-hidden="true"></div>
+
+  <div class="shell fc__inner" data-reveal>
+    <h2 class="fc__title">Stop waiting on your notes.</h2>
+
+    <div class="fc__cta">
+      <DownloadButton size="lg" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .fc {
+    position: relative;
+    overflow: hidden;
+    border-top: 1px solid var(--border-color);
+    padding-block: clamp(4.5rem, 10vw, 8rem);
+    text-align: center;
+  }
+
+  .fc__glow {
+    position: absolute;
+    left: 50%;
+    bottom: -18rem;
+    translate: -50% 0;
+    width: 52rem;
+    height: 32rem;
+    border-radius: 50%;
+    background: var(--accent);
+    filter: blur(90px);
+    opacity: 0.18;
+    pointer-events: none;
+    transition: background-color 0.4s var(--ease-out);
+  }
+
+  .fc:has(.fc__inner[data-revealed]) .fc__glow {
+    animation: fc-glow-breathe 4s ease-in-out infinite;
+  }
+
+  @keyframes fc-glow-breathe {
+    0%,
+    100% {
+      opacity: 0.18;
+    }
+
+    50% {
+      opacity: 0.24;
+    }
+  }
+
+  .fc__inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .fc__title {
+    font-size: clamp(2.25rem, 5.6vw, 3.75rem);
+    letter-spacing: -0.04em;
+  }
+
+  .fc__cta {
+    margin-top: 2.25rem;
+  }
+</style>

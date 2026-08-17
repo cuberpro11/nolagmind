@@ -1,0 +1,270 @@
+---
+import AppWindow from '../app-window/AppWindow.astro';
+import EditorPane from '../app-window/EditorPane.astro';
+import GraphPane from '../app-window/GraphPane.astro';
+import { stats } from '../../data/site';
+
+/**
+ * One continuous demo instead of three static cards: split the pane and
+ * follow a [[wikilink]], open the graph on the two notes just visited, then
+ * rename one and watch the link rewrite itself live. Same window throughout,
+ * so the three claims read as cause and effect, not three screenshots.
+ */
+const steps = [
+  { id: 'split', title: 'Split it' },
+  { id: 'graph', title: 'See it' },
+  { id: 'rename', title: 'Rename it' },
+];
+---
+
+<section class="pl section" data-panes-demo>
+  <div class="shell">
+    <div class="pl__head" data-reveal="blur">
+      <h2 class="pl__title">Split it. Link it. See it.</h2>
+      <p class="lede pl__lede">
+        Up to {stats.maxPanes} panes, each with its own history. Wikilinks that rewrite
+        themselves on rename. A graph of the whole vault.
+      </p>
+    </div>
+
+    <div class="pl__stage" data-reveal="scale">
+      <span class="pl__key" data-pl-key aria-hidden="true"></span>
+
+      <AppWindow sidebar={false} tabs={[]} glow={false} class="pl__win">
+        <div class="pl__view" data-pl-view="editor">
+          <div class="pl__pane" data-pl-pane="deadlift">
+            <EditorPane title="Deadlift form cues" note="deadlift" />
+          </div>
+          <div class="pl__pane" data-pl-pane="mobility">
+            <EditorPane title="Morning mobility" note="mobility" secondary />
+          </div>
+        </div>
+
+        <div class="pl__view" data-pl-view="graph" hidden>
+          <GraphPane />
+        </div>
+      </AppWindow>
+    </div>
+
+    <div class="pl__steps" data-reveal-stagger="80" role="tablist" aria-label="Demo steps">
+      {
+        steps.map((s, i) => (
+          <button
+            class="pl__step hover-surface"
+            type="button"
+            role="tab"
+            data-pl-step={s.id}
+            data-active={i === 0 ? '' : undefined}
+            data-reveal
+            aria-pressed={i === 0 ? 'true' : 'false'}
+          >
+            <span class="pl__step-num">{i + 1}</span>
+            <span class="pl__step-title">{s.title}</span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .pl {
+    border-top: 1px solid var(--border-color);
+  }
+
+  .pl__head {
+    text-align: center;
+    max-width: 46rem;
+    margin-inline: auto;
+  }
+
+  .pl__title {
+    margin-top: 0;
+    font-size: clamp(2rem, 4.6vw, 3.25rem);
+    letter-spacing: -0.035em;
+  }
+
+  .pl__lede {
+    margin-top: 1rem;
+  }
+
+  /* --- Stage -------------------------------------------------------------- */
+  .pl__stage {
+    position: relative;
+    max-width: 52rem;
+    margin: clamp(2.5rem, 5vw, 3.5rem) auto 0;
+  }
+
+  .pl__win {
+    --win-h: 19rem;
+    --win-h-sm: 14rem;
+  }
+
+  .pl__view {
+    flex: 1;
+    display: flex;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .pl__view[hidden] {
+    display: none;
+  }
+
+  .pl__pane {
+    display: flex;
+    min-width: 0;
+  }
+
+  .pl__pane[data-pl-pane="deadlift"] {
+    flex: 1 1 0%;
+  }
+
+  /* Collapsed until the split beat opens it — same device as the hero's
+     ⇧⌘⏎ pane, so the visitor sees one note, then the second slide in. */
+  .pl__pane[data-pl-pane="mobility"] {
+    flex: 0 0 0%;
+    overflow: hidden;
+    transition: flex-basis 0.5s var(--ease-out);
+  }
+
+  .pl__view[data-split] .pl__pane[data-pl-pane="mobility"] {
+    flex-basis: 50%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pl__pane[data-pl-pane="mobility"] {
+      flex-basis: 50%;
+      transition: none;
+    }
+  }
+
+  /* Secondary editor is `display: none` under 780px — keep its wrapper at
+     zero so reduced-motion / data-split cannot leave an empty half-window. */
+  @media (max-width: 780px) {
+    .pl__pane[data-pl-pane="mobility"],
+    .pl__view[data-split] .pl__pane[data-pl-pane="mobility"] {
+      flex-basis: 0%;
+    }
+  }
+
+  /* Floating keycap, same device as the hero's — flashes the shortcut that
+     just fired. */
+  .pl__key {
+    position: absolute;
+    top: -0.875rem;
+    right: 1.5rem;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 3rem;
+    padding: 0.4375rem 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border-color);
+    border-bottom-width: 3px;
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition:
+      opacity 0.2s var(--ease-out),
+      transform 0.2s var(--ease-spring),
+      color 0.2s,
+      border-color 0.2s;
+  }
+
+  .pl__key[data-flash] {
+    opacity: 1;
+    transform: translateY(0) scale(1.04);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* --- Steps ---------------------------------------------------------------- */
+  .pl__steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.625rem;
+    max-width: 52rem;
+    margin: 1.25rem auto 0;
+  }
+
+  .pl__step {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    padding: 0.625rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    background: var(--bg-secondary);
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    opacity: 0.55;
+    transition:
+      opacity 0.35s var(--ease-out),
+      border-color 0.35s var(--ease-out);
+  }
+
+  .pl__step:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .pl__step.hover-surface:hover {
+    opacity: 1;
+  }
+
+  .pl__step[data-active] {
+    opacity: 1;
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border-color));
+  }
+
+  .pl__step-num {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    transition:
+      background-color 0.35s var(--ease-out),
+      color 0.35s var(--ease-out);
+  }
+
+  .pl__step[data-active] .pl__step-num {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .pl__step-title {
+    font-size: 0.875rem;
+    font-weight: 550;
+    line-height: 1.2;
+    min-width: 0;
+  }
+
+  @media (max-width: 560px) {
+    .pl__key {
+      right: 0.75rem;
+      min-width: 2.5rem;
+      font-size: 0.75rem;
+    }
+  }
+</style>
+
+<script>
+  import { initPanesLinksDemo } from '../../scripts/panes-links-demo';
+  initPanesLinksDemo();
+</script>

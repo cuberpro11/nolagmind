@@ -1,0 +1,221 @@
+---
+/**
+ * Graph view — every note as a node, every wikilink as an edge.
+ *
+ * Positions are precomputed rather than simulated: a d3-force run in the
+ * browser would cost a library and a main-thread budget to show something the
+ * visitor only glances at. The drift animation is pure CSS.
+ */
+const nodes = [
+  { x: 220, y: 105, r: 9, label: 'Training split', hub: true },
+  { x: 140, y: 60, r: 5.5, label: 'Push day' },
+  { x: 300, y: 62, r: 5.5, label: 'Deadlift' },
+  { x: 306, y: 152, r: 5.5, label: 'Mobility' },
+  { x: 132, y: 152, r: 5.5, label: 'Nutrition' },
+  { x: 72, y: 100, r: 4, label: '' },
+  { x: 372, y: 104, r: 4, label: '' },
+  { x: 196, y: 178, r: 4, label: '' },
+  { x: 246, y: 30, r: 4, label: '' },
+  { x: 386, y: 42, r: 3.2, label: '' },
+  { x: 60, y: 40, r: 3.2, label: '' },
+  { x: 84, y: 170, r: 3.2, label: '' },
+];
+
+const edges = [
+  [0, 1],
+  [0, 2],
+  [0, 3],
+  [0, 4],
+  [1, 5],
+  [2, 8],
+  [2, 6],
+  [3, 6],
+  [4, 7],
+  [4, 11],
+  [1, 10],
+  [2, 9],
+  [0, 7],
+];
+---
+
+<div class="gr">
+  <svg
+    viewBox="0 0 440 210"
+    class="gr__svg"
+    role="img"
+    aria-label="Graph view: notes as circles connected by the wikilinks between them"
+  >
+    <g class="gr__edges">
+      {
+        edges.map(([a, b], i) => (
+          <line
+            x1={nodes[a!]!.x}
+            y1={nodes[a!]!.y}
+            x2={nodes[b!]!.x}
+            y2={nodes[b!]!.y}
+            data-a={a}
+            data-b={b}
+            style={`--i:${i}`}
+          />
+        ))
+      }
+    </g>
+    <g class="gr__nodes">
+      {
+        nodes.map((n, i) => (
+          <g
+            class:list={['gr__node', n.hub && 'is-hub']}
+            style={`--i:${i}`}
+            data-i={i}
+            data-node={n.label ? n.label.toLowerCase().replace(/\s+/g, '-') : undefined}
+          >
+            <circle cx={n.x} cy={n.y} r={n.r} />
+            {n.label && (
+              <text x={n.x} y={n.y + n.r + 9} text-anchor="middle">
+                {n.label}
+              </text>
+            )}
+          </g>
+        ))
+      }
+    </g>
+  </svg>
+</div>
+
+<style>
+  .gr {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-primary);
+    overflow: hidden;
+  }
+
+  .gr__svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .gr__edges line {
+    stroke: var(--border-color);
+    stroke-width: 1;
+    opacity: 0;
+    animation: gr-fade 0.6s var(--ease-out) forwards;
+    animation-delay: calc(var(--i) * 45ms + 250ms);
+    transition:
+      stroke 0.35s var(--ease-out),
+      stroke-width 0.35s var(--ease-out);
+  }
+
+  @keyframes gr-fade {
+    to {
+      opacity: 1;
+    }
+  }
+
+  .gr__node circle {
+    fill: var(--text-muted);
+    stroke: transparent;
+    stroke-width: 2.25;
+    transition:
+      fill 0.35s var(--ease-out),
+      stroke 0.35s var(--ease-out);
+  }
+
+  /* Hub is larger and a shade brighter — not selected. Selection is `.is-lit`. */
+  .gr__node.is-hub circle {
+    fill: var(--text-secondary);
+  }
+
+  .gr__node.is-lit circle {
+    fill: var(--accent);
+  }
+
+  /* The node just clicked: a pale ring so it reads as the focus, not just a neighbour. */
+  .gr__node.is-picked circle {
+    stroke: color-mix(in srgb, var(--accent) 55%, #fff);
+  }
+
+  .gr__edges line.is-lit {
+    stroke: var(--accent);
+    stroke-width: 1.6;
+  }
+
+  /* A click dims everything that is not in the 1-hop neighbourhood. Stroke/fill
+     rather than opacity, because the pop-in animation holds opacity with
+     `forwards` and would win a normal opacity rule. */
+  .gr[data-focus] .gr__edges line:not(.is-lit) {
+    stroke: color-mix(in srgb, var(--border-color) 30%, transparent);
+  }
+
+  .gr[data-focus] .gr__node:not(.is-lit) circle {
+    fill: color-mix(in srgb, var(--text-muted) 50%, transparent);
+  }
+
+  .gr[data-focus] .gr__node:not(.is-lit) text {
+    fill: color-mix(in srgb, var(--text-muted) 45%, transparent);
+  }
+
+  .gr__node.is-lit text {
+    fill: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .gr__node text {
+    fill: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 7.5px;
+    transition: fill 0.35s var(--ease-out);
+  }
+
+  .gr__node.is-hub text {
+    fill: var(--text-secondary);
+    font-size: 8.5px;
+    font-weight: 600;
+  }
+
+  .gr__node.is-hub.is-lit text {
+    fill: var(--text-primary);
+  }
+
+  /* Nodes pop in, then drift forever — the graph feels alive but never moves
+     enough to distract from the copy beside it. */
+  .gr__node {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation:
+      gr-pop 0.5s var(--ease-spring) forwards,
+      gr-drift 7s ease-in-out infinite alternate;
+    animation-delay: calc(var(--i) * 55ms), calc(var(--i) * 55ms + 600ms);
+  }
+
+  @keyframes gr-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes gr-drift {
+    from {
+      translate: 0 0;
+    }
+    to {
+      translate: 3px -4px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gr__node,
+    .gr__edges line {
+      opacity: 1;
+      animation: none;
+    }
+  }
+</style>

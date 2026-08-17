@@ -1,0 +1,75 @@
+---
+/**
+ * The Nolagmind mark: a keycap with a lightning bolt, matching the app icon
+ * (note-app/app-icon-macos.png). Drawn as SVG so it stays crisp, retints with
+ * the active theme, and costs no network request.
+ */
+interface Props {
+  size?: number;
+  /** Show the wordmark next to the glyph. */
+  withWordmark?: boolean;
+  class?: string;
+}
+
+const { size = 32, withWordmark = false, class: className = '' } = Astro.props;
+---
+
+<span class:list={['logo', className]} style={`--logo-size:${size}px`}>
+  <svg
+    class="logo__glyph"
+    viewBox="0 0 48 48"
+    width={size}
+    height={size}
+    fill="none"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <!-- Keycap skirt: the sliver of the key body below the top face. -->
+    <rect x="3" y="8" width="42" height="37" rx="9" fill="var(--accent-hover)" />
+    <!-- Top face. -->
+    <rect x="3" y="3" width="42" height="37" rx="9" fill="var(--accent)" />
+    <!-- Bolt. -->
+    <path d="M26.5 8.5 L14.5 25 H21 L19.5 36.5 L32 20 H25.5 Z" fill="#fff" />
+  </svg>
+  {
+    withWordmark && (
+      <span class="logo__word">
+        Nolag<span class="logo__word-accent">mind</span>
+      </span>
+    )
+  }
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5625rem;
+    line-height: 1;
+  }
+
+  .logo__glyph {
+    width: var(--logo-size);
+    height: var(--logo-size);
+    flex: none;
+    transition: transform 0.35s var(--ease-spring);
+  }
+
+  .logo__word {
+    font-size: calc(var(--logo-size) * 0.56);
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  .logo__word-accent {
+    color: var(--text-secondary);
+  }
+
+  /* The bolt kicks when you hover the logo link. */
+  :global(a:hover) > .logo .logo__glyph,
+  :global(a:focus-visible) > .logo .logo__glyph {
+    transform: translateY(-2px) rotate(-4deg);
+  }
+</style>

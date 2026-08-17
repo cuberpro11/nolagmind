@@ -1,0 +1,587 @@
+---
+import { slashCommands } from '../../data/commands';
+
+/**
+ * A note open in the editor. Rendered as real markup styled to match the app's
+ * WYSIWYG output — headings, tags, task list, wikilink, code.
+ *
+ * Two of the four notes are ones that did not exist a second ago:
+ *   `new`   — freshly created and still empty: a title and the editor's own
+ *             "Start writing..." placeholder (Editor.tsx).
+ *   `draft` — the same, plus the scaffolding the hero loop types into: the
+ *             lines it writes and the two menus the app pops under the caret
+ *             (SlashCommandAutocomplete.tsx, LinkAutocomplete.tsx).
+ */
+interface Props {
+  title?: string;
+  /** Dim and shrink the pane — used for the secondary pane in split demos. */
+  secondary?: boolean;
+  /**
+   * Which note's contents to render. Split-pane demos show two panes at once,
+   * so they must not repeat the same body text.
+   */
+  note?: 'deadlift' | 'mobility' | 'new' | 'draft';
+  /** Render the pane hidden; a demo script clears `data-hidden` to reveal it. */
+  hidden?: boolean;
+  class?: string;
+}
+
+const {
+  title = 'Deadlift form cues',
+  secondary = false,
+  note = 'deadlift',
+  hidden = false,
+  class: className = '',
+} = Astro.props;
+
+const notes = {
+  deadlift: {
+    // Bare values, no "#": these are frontmatter property pills, and the app
+    // renders the alias text alone (PropertyRow.tsx `.property-tag`).
+    tags: ['gym', 'strong'],
+    intro:
+      'Brace before the bar leaves the floor, not after. Set the lats by pulling the bar into the shins.',
+    heading: 'Cues that actually work',
+    items: [
+      { text: 'Push the floor away', done: true },
+      { text: 'Hips and chest rise together', done: true },
+      { text: 'Bar stays against the leg', done: false },
+    ],
+    linkLead: 'Warm-up sequence lives in',
+    link: 'Morning mobility',
+    typed: 'Next session: add a top-set at 85%.',
+    words: '142',
+    chars: '781',
+  },
+  mobility: {
+    tags: ['gym', 'routine'],
+    intro:
+      'Ten minutes, same order every time. If it takes longer than that, it will not survive a busy week.',
+    heading: 'The ten minutes',
+    items: [
+      { text: '90/90 hip switches', done: true },
+      { text: 'Thoracic openers on the wall', done: true },
+      { text: 'Ankle rocks, 20 a side', done: false },
+    ],
+    linkLead: 'Runs before every session in',
+    link: 'Deadlift form cues',
+    typed: 'Skip the foam roller — it never helped.',
+    words: '96',
+    chars: '523',
+  },
+} as const;
+
+/**
+ * What the hero types into the note it just created. `/date` inserts the
+ * current date in the app's default long format (`formatCurrentDate` in
+ * `utils/dateTimeUtils.ts`); this is the build date, and the demo replaces it
+ * with today's on the client so a page served next month is not lying.
+ */
+const draft = {
+  date: new Date().toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  }),
+  body: 'Top set at 85%, then two back-offs.',
+  lead: 'Deload rules: ',
+  link: 'Deload week',
+};
+
+const isFresh = note === 'new' || note === 'draft';
+const content = isFresh ? null : notes[note as 'deadlift' | 'mobility'];
+---
+
+<div
+  class:list={['ed', secondary && 'ed--secondary', className]}
+  data-hidden={hidden ? '' : undefined}
+>
+  <div class="ed__scroll">
+    {/*
+      Deliberately not <h3>/<h4>: this is a picture of an app, not page content.
+      Real heading tags here would inject "Deadlift form cues" into the document
+      outline right under the page's h1 and skip a level.
+    */}
+    <div class="ed__h1" data-note-title>{title}</div>
+
+    {
+      content && (
+        <>
+          {/*
+            Tags live in the frontmatter properties zone above the body, not
+            inline in the text. In the app they are quiet neutral pills, not
+            accent chips — the accent is reserved for links and code.
+          */}
+          <div class="ed__props">
+            <span class="ed__prop-key">tags</span>
+            {content.tags.map((tag) => (
+              <span class="ed__tag">{tag}</span>
+            ))}
+          </div>
+
+          <p class="ed__p">{content.intro}</p>
+
+          <div class="ed__h2">{content.heading}</div>
+
+          <ul class="ed__list">
+            {content.items.map((item) => (
+              <li>
+                <span class:list={['ed__check', item.done && 'is-done']} aria-hidden="true" />
+                {item.text}
+              </li>
+            ))}
+          </ul>
+
+          <p class="ed__p">
+            {content.linkLead} <span class="ed__link" data-note-link>{content.link}</span>.
+          </p>
+
+          <p class="ed__p">{content.typed}</p>
+        </>
+      )
+    }
+
+    {
+      /* A note with nothing in it yet: no properties, and the editor's
+         placeholder where the first paragraph will go. */
+      isFresh && <p class="ed__placeholder" data-draft-placeholder>Start writing...</p>
+    }
+
+    {
+      note === 'draft' && (
+        <>
+          {/*
+            The three lines the hero writes, in the order it writes them. They
+            carry their finished text so the note reads as a note without
+            JavaScript; the loop empties them and types them back.
+          */}
+          <p class="ed__p" data-draft-line="date">
+            {draft.date}
+          </p>
+          <p class="ed__p" data-draft-line="body">
+            {draft.body}
+          </p>
+          {/* No whitespace between these three: the lead carries its own
+              trailing space, and the caret has to sit tight to the text. */}
+          <p class="ed__p" data-draft-line="link">
+            <span data-draft-lead>{draft.lead}</span><span class="ed__link" data-draft-wikilink>{draft.link}</span><span class="ed__caret" data-draft-caret aria-hidden="true" />
+          </p>
+
+          {/* Typing "/" opens this under the caret. Rows are the app's own. */}
+          <div class="ed__menu" data-draft-menu="slash" hidden>
+            {slashCommands.map((cmd) => (
+              <div class="ed__menu-row" data-menu-row={cmd.name}>
+                <svg class="ed__menu-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  {cmd.name === '/time' && (
+                    <>
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 7v5l3 2" />
+                    </>
+                  )}
+                  {cmd.name === '/date' && (
+                    <>
+                      <rect x="3" y="5" width="18" height="16" rx="2" />
+                      <path d="M3 10h18M8 3v4M16 3v4" />
+                    </>
+                  )}
+                  {cmd.name === '/table' && (
+                    <>
+                      <rect x="3" y="3" width="18" height="18" rx="2" />
+                      <path d="M3 9h18M3 15h18M9 3v18M15 3v18" />
+                    </>
+                  )}
+                </svg>
+                <span class="ed__menu-text">
+                  <span class="ed__menu-name">{cmd.name}</span>
+                  <span class="ed__menu-desc">{cmd.description}</span>
+                </span>
+              </div>
+            ))}
+          </div>
+
+          {/*
+            Typing "[[" opens this one instead. Matching notes first, then the
+            create row the app always appends at the bottom — which is the row
+            that gets taken here, because no note is called "Deload week" yet.
+          */}
+          <div class="ed__menu" data-draft-menu="link" hidden>
+            <div class="ed__menu-row" data-menu-row="Deadlift form cues" data-holds="2">
+              <svg class="ed__menu-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+                <path d="M14 3v5h5M9 13h6M9 17h4" />
+              </svg>
+              <span class="ed__menu-text">
+                <span class="ed__menu-name">Deadlift form cues</span>
+                <span class="ed__menu-desc">fitness</span>
+              </span>
+            </div>
+            <div class="ed__menu-row ed__menu-row--create" data-menu-create>
+              <svg class="ed__menu-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span class="ed__menu-text">
+                <span class="ed__menu-name">Create note "{draft.link}"</span>
+              </span>
+            </div>
+          </div>
+        </>
+      )
+    }
+  </div>
+
+  {/*
+    The word counter is a floating pill in the bottom-right corner, with one
+    label/value row per metric — not a status bar. There is no "Saved"
+    indicator anywhere in the app; saving is silent.
+  */}
+  <div class="ed__counter" aria-hidden="true">
+    <span class="ed__counter-row"
+      ><span>Characters:</span><b data-count="chars">{content?.chars ?? '0'}</b></span
+    >
+    <span class="ed__counter-row"
+      ><span>Words:</span><b data-count="words">{content?.words ?? '0'}</b></span
+    >
+  </div>
+</div>
+
+<style>
+  .ed {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-primary);
+    transition: background-color 0.4s var(--ease-out);
+  }
+
+  .ed--secondary {
+    border-left: 1px solid var(--border-color);
+  }
+
+  /* A pane a demo has not opened yet, and the lines and menus inside a draft
+     that the loop has not reached. Set here rather than in the section that
+     owns the demo, so the rule always outranks `.ed`'s own display. */
+  .ed[data-hidden],
+  .ed__p[hidden],
+  .ed__link[hidden],
+  .ed__menu[hidden],
+  .ed__menu-row[hidden],
+  .ed__placeholder[hidden] {
+    display: none;
+  }
+
+  .ed__scroll {
+    flex: 1;
+    padding: 1.5rem 1.75rem;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  /* Title is markedly larger than any heading in the body, and headings step
+     down from it in size and weight only — no accent, no rules. */
+  .ed__h1 {
+    display: inline-block;
+    max-width: 100%;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    border-radius: 0.125rem;
+    transition: background-color 0.18s var(--ease-out);
+  }
+
+  .ed__h2 {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+    margin-top: 0.25rem;
+  }
+
+  .ed__props {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.6875rem;
+    color: var(--text-secondary);
+  }
+
+  .ed__prop-key {
+    color: var(--text-muted);
+  }
+
+  /* Quiet neutral pills on the tertiary layer — deliberately not accent. */
+  .ed__tag {
+    font-size: 0.625rem;
+    padding: 0.0625rem 0.375rem;
+    border-radius: 0.1875rem;
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    transition: background-color 0.4s var(--ease-out);
+  }
+
+  .ed__p {
+    font-size: 0.75rem;
+    line-height: 1.65;
+    color: var(--text-secondary);
+    max-width: 46ch;
+  }
+
+  .ed__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3125rem;
+  }
+
+  .ed__list li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+
+  /* Checkboxes are neutral squares, not accent-filled: checked ones fill with
+     the primary text color and tick in the page background color. */
+  .ed__check {
+    flex: none;
+    position: relative;
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 1.5px solid var(--text-secondary);
+    border-radius: 0.125rem;
+  }
+
+  .ed__check.is-done {
+    background: var(--text-primary);
+    border-color: var(--text-primary);
+  }
+
+  .ed__check.is-done::after {
+    content: '';
+    position: absolute;
+    left: 0.1875rem;
+    top: 0.0625rem;
+    width: 0.1875rem;
+    height: 0.3125rem;
+    border: solid var(--bg-primary);
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+
+  /* A checked item dims and strikes through. */
+  .ed__list li:has(.ed__check.is-done) {
+    opacity: 0.7;
+    color: var(--text-secondary);
+    text-decoration: line-through;
+  }
+
+  /* Wikilinks: accent text with a hairline accent underline, not a browser
+     underline, and 2px of side padding so they read as soft inline chips. */
+  .ed__link {
+    color: var(--accent);
+    border-bottom: 1px solid var(--accent);
+    padding-inline: 0.125rem;
+    border-radius: 0.1875rem;
+    transition:
+      background-color 0.3s var(--ease-out),
+      opacity 0.22s var(--ease-out);
+  }
+
+  /* Briefly lit by a demo script at the moment it "opens" a linked note. */
+  .ed__link.is-lit {
+    background: color-mix(in srgb, var(--accent) 26%, transparent);
+  }
+
+  /* Rename: selected title looks like a real text selection (wash hugs the
+     glyphs, not the full pane width). While typing, a caret sits at the end. */
+  .ed__h1.is-selected {
+    background: color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+
+  .ed__h1.is-editing::after {
+    content: '';
+    display: inline-block;
+    width: 1.5px;
+    height: 1em;
+    margin-left: 1px;
+    background: var(--accent);
+    vertical-align: -0.1em;
+    animation: blink 1.1s steps(1) infinite;
+  }
+
+  /* Inbound [[wikilink]] tracks the rename — same soft wash as a lit link. */
+  .ed__link.is-renaming {
+    background: color-mix(in srgb, var(--accent) 26%, transparent);
+  }
+
+  /* The editor's empty-document placeholder, verbatim from Editor.tsx. */
+  .ed__placeholder {
+    font-size: 0.75rem;
+    line-height: 1.65;
+    color: var(--text-muted);
+  }
+
+  /* --- Caret-anchored menus --------------------------------------------- */
+  /* Both of the app's inline menus — the slash autocomplete and the [[ link
+     autocomplete — are the same object: a small panel under the caret, rows
+     split by hairlines, icon + name + muted description, the selected row
+     filled with --bg-hover. Sized down here to sit inside a 12px editor. */
+  .ed__menu {
+    width: min(15rem, 100%);
+    border: 1px solid var(--border-color);
+    border-radius: 0.375rem;
+    background: var(--bg-secondary);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.3);
+    overflow: hidden;
+    transition: background-color 0.4s var(--ease-out);
+  }
+
+  .ed__menu-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4375rem;
+    padding: 0.3125rem 0.5rem;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .ed__menu-row:last-child {
+    border-bottom: none;
+  }
+
+  .ed__menu-row.is-selected {
+    background: var(--bg-hover);
+  }
+
+  .ed__menu-ico {
+    flex: none;
+    color: var(--text-secondary);
+  }
+
+  .ed__menu-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.0625rem;
+    min-width: 0;
+  }
+
+  .ed__menu-name {
+    font-size: 0.6875rem;
+    color: var(--text-primary);
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+
+  .ed__menu-desc {
+    font-size: 0.5625rem;
+    color: var(--text-muted);
+    line-height: 1.35;
+  }
+
+  /* The create row: accent left border, accent italic name. */
+  .ed__menu-row--create {
+    border-left: 2px solid var(--accent);
+  }
+
+  .ed__menu-row--create .ed__menu-name,
+  .ed__menu-row--create .ed__menu-ico {
+    color: var(--accent);
+  }
+
+  .ed__menu-row--create .ed__menu-name {
+    font-style: italic;
+  }
+
+  .ed__caret {
+    display: none;
+    width: 1.5px;
+    height: 0.875rem;
+    background: var(--accent);
+    vertical-align: text-bottom;
+    margin-left: 1px;
+  }
+
+  .ed__caret.is-live {
+    display: inline-block;
+    animation: blink 1.1s steps(1) infinite;
+  }
+
+  @keyframes blink {
+    0%,
+    50% {
+      opacity: 1;
+    }
+    50.01%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* Floating pill, bottom-right: one label/value row per metric, label left and
+     value right-aligned. Blurred, 20px radius, no border on the window edge. */
+  .ed__counter {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 6.25rem;
+    padding: 0.375rem 0.625rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.875rem;
+    background: color-mix(in srgb, var(--bg-secondary) 88%, transparent);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.1);
+    pointer-events: none;
+    transition:
+      background-color 0.4s var(--ease-out),
+      border-color 0.4s var(--ease-out);
+  }
+
+  .ed__counter-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.625rem;
+    line-height: 1.4;
+  }
+
+  .ed__counter-row span {
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .ed__counter-row b {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  /* The secondary pane in a split is too narrow for the pill to sit clear of
+     the text, and the real app only draws one per window anyway. */
+  .ed--secondary .ed__counter {
+    display: none;
+  }
+
+  @media (max-width: 780px) {
+    .ed__scroll {
+      padding: 1.125rem 1.125rem;
+      gap: 0.625rem;
+    }
+
+    .ed--secondary {
+      display: none;
+    }
+
+    .ed__counter {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,151 @@
+---
+/**
+ * A mind map note — a canvas of connected nodes, each of which accepts live
+ * markdown. Drawn as inline SVG so it scales cleanly and retints with the theme.
+ */
+const nodes = [
+  { id: 'root', x: 60, y: 100, w: 92, h: 26, label: 'Training split', root: true },
+  { id: 'a', x: 196, y: 44, w: 84, h: 24, label: 'Push' },
+  { id: 'b', x: 196, y: 100, w: 84, h: 24, label: 'Pull' },
+  { id: 'c', x: 196, y: 156, w: 84, h: 24, label: 'Legs' },
+  { id: 'a1', x: 316, y: 22, w: 96, h: 22, label: 'Bench 5×5' },
+  { id: 'a2', x: 316, y: 62, w: 96, h: 22, label: 'Overhead press' },
+  { id: 'b1', x: 316, y: 100, w: 96, h: 22, label: 'Deadlift' },
+  { id: 'c1', x: 316, y: 156, w: 96, h: 22, label: 'Front squat' },
+];
+
+const edges = [
+  ['root', 'a'],
+  ['root', 'b'],
+  ['root', 'c'],
+  ['a', 'a1'],
+  ['a', 'a2'],
+  ['b', 'b1'],
+  ['c', 'c1'],
+];
+
+const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
+
+/** Right edge of `from` curving into the left edge of `to`. */
+function path(fromId: string, toId: string): string {
+  const f = byId[fromId]!;
+  const t = byId[toId]!;
+  const x1 = f.x + f.w;
+  const y1 = f.y + f.h / 2;
+  const x2 = t.x;
+  const y2 = t.y + t.h / 2;
+  const mid = x1 + (x2 - x1) / 2;
+  return `M${x1},${y1} C${mid},${y1} ${mid},${y2} ${x2},${y2}`;
+}
+---
+
+<div class="mm">
+  <svg viewBox="0 0 440 210" class="mm__svg" role="img" aria-label="A mind map branching from 'Training split' into Push, Pull and Legs, each with exercises">
+    <g class="mm__edges">
+      {edges.map(([from, to], i) => <path d={path(from!, to!)} style={`--i:${i}`} />)}
+    </g>
+    <g class="mm__nodes">
+      {
+        nodes.map((n, i) => (
+          <g class:list={['mm__node', n.root && 'is-root']} style={`--i:${i}`}>
+            <rect x={n.x} y={n.y} width={n.w} height={n.h} rx="6" ry="6" />
+            <text x={n.x + n.w / 2} y={n.y + n.h / 2} dominant-baseline="central" text-anchor="middle">
+              {n.label}
+            </text>
+          </g>
+        ))
+      }
+    </g>
+  </svg>
+</div>
+
+<style>
+  .mm {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem;
+    background: var(--bg-primary);
+    /* Faint canvas grid, like the app's mind map background. */
+    background-image: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--text-muted) 22%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 16px 16px;
+  }
+
+  .mm__svg {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+  }
+
+  .mm__edges path {
+    fill: none;
+    stroke: var(--border-color);
+    stroke-width: 1.4;
+    stroke-dasharray: 200;
+    stroke-dashoffset: 200;
+    animation: mm-draw 0.7s var(--ease-out) forwards;
+    animation-delay: calc(var(--i) * 90ms + 150ms);
+  }
+
+  @keyframes mm-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .mm__node rect {
+    fill: var(--bg-secondary);
+    stroke: var(--border-color);
+    stroke-width: 1;
+  }
+
+  .mm__node.is-root rect {
+    fill: color-mix(in srgb, var(--accent) 20%, var(--bg-secondary));
+    stroke: var(--accent);
+  }
+
+  .mm__node text {
+    fill: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 9px;
+  }
+
+  .mm__node.is-root text {
+    fill: var(--text-primary);
+    font-weight: 600;
+    font-size: 10px;
+  }
+
+  .mm__node {
+    opacity: 0;
+    animation: mm-pop 0.45s var(--ease-spring) forwards;
+    animation-delay: calc(var(--i) * 70ms);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  @keyframes mm-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.82);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mm__node,
+    .mm__edges path {
+      opacity: 1;
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

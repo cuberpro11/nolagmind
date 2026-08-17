@@ -1,140 +1,126 @@
 ---
-import Base from '../layouts/Base.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
 import { releases } from '../data/changelog';
 import { site } from '../data/site';
 ---
 
-<Base title={`Changelog · ${site.name}`} description={`What's new in ${site.appName}, release by release.`}>
-  <section class="log section">
-    <div class="container log__inner">
-      <p class="tick-label" data-reveal>
-        <span class="tick-accent">[changelog]</span> always shipping
-      </p>
-      <h1 class="display log__title" data-reveal style="--reveal-delay: 60ms">
-        What's new.
-      </h1>
-      <p class="log__sub" data-reveal style="--reveal-delay: 110ms">
-        The app updates itself. These notes appear right inside it after every
-        release. Here's the trail so far.
-      </p>
+<BaseLayout
+  title="Changelog"
+  description={`Every Nolagmind release, newest first. Currently on v${site.version}. Updates download in the background and apply when you quit the app.`}
+  path="/changelog"
+  image="/og/changelog.png"
+  breadcrumbs={[{ name: 'Changelog', path: '/changelog' }]}
+>
+  <PageHeader
+    title="Every release."
+    lede={`${releases.length} releases so far, newest first. Updates download quietly in the background and apply when you quit — there is no modal and no forced restart.`}
+    breadcrumbs={[{ name: 'Changelog', path: '/changelog' }]}
+  />
 
-      <div class="log__timeline">
-        {
-          releases.map((r, i) => (
-            <article class="log__release" data-reveal style={`--reveal-delay: ${Math.min(i * 60, 240)}ms`}>
-              <div class="log__version">
-                <span class="log__v">v{r.version}</span>
-                {i === 0 && <span class="log__latest">latest</span>}
-              </div>
-              <ul>
-                {r.highlights.map((h) => (
-                  <li>{h}</li>
-                ))}
-              </ul>
-            </article>
-          ))
-        }
-      </div>
-
-      <p class="log__foot" data-reveal>
-        Running an older version? Open the app. It updates itself. Or
-        <a href="/download"> grab the latest here</a>.
-      </p>
-    </div>
+  <section class="section shell cl">
+    <ol class="cl__list">
+      {
+        releases.map((release, i) => (
+          <li class="cl__item" id={`v${release.version}`}>
+            <div class="cl__aside">
+              <a class="cl__version" href={`#v${release.version}`}>
+                v{release.version}
+              </a>
+              {i === 0 && <span class="cl__badge">Latest</span>}
+            </div>
+            <ul class="cl__points">
+              {release.highlights.map((point) => (
+                <li>{point}</li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ol>
   </section>
-</Base>
+</BaseLayout>
 
 <style>
-  .log__inner {
-    max-width: 44rem;
+  .cl__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
   }
 
-  .log__title {
-    margin-top: 1.2rem;
-    font-size: clamp(2.2rem, 6vw, 3.6rem);
-  }
-
-  .log__sub {
-    margin-top: 1.2rem;
-    color: var(--text-2);
-    max-width: 34em;
-  }
-
-  .log__timeline {
-    margin-top: 3rem;
+  .cl__item {
     display: grid;
-    gap: 0;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 2rem;
+    padding: 1.75rem 0;
+    border-top: 1px solid var(--border-color);
+    scroll-margin-top: calc(var(--nav-h) + 2rem);
   }
 
-  .log__release {
-    display: grid;
-    grid-template-columns: 7rem 1fr;
-    gap: 1.5rem;
-    padding-block: 1.6rem;
-    border-top: 1px solid var(--border);
+  .cl__item:last-child {
+    border-bottom: 1px solid var(--border-color);
   }
 
-  .log__version {
+  .cl__aside {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.45rem;
-  }
-
-  .log__v {
-    font-family: var(--font-mono);
-    font-size: 0.95rem;
-    font-weight: 500;
-  }
-
-  .log__latest {
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    letter-spacing: 0.07em;
-    padding: 0.2em 0.6em;
-    border-radius: 99px;
-    background: var(--accent-soft);
-    color: var(--accent-text);
-  }
-
-  .log__release ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
     gap: 0.5rem;
-    color: var(--text-2);
-    font-size: 0.94rem;
+    position: sticky;
+    top: calc(var(--nav-h) + 1.5rem);
+    align-self: start;
   }
 
-  .log__release li::before {
-    content: '·';
-    color: var(--accent-text);
-    font-weight: 700;
-    margin-right: 0.6em;
+  .cl__version {
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
   }
 
-  .log__foot {
-    margin-top: 2.4rem;
-    font-size: 0.9rem;
-    color: var(--text-2);
+  .cl__version:hover {
+    color: var(--accent);
   }
 
-  .log__foot a {
-    color: var(--accent-text);
+  .cl__badge {
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.1875rem 0.5rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    color: var(--accent);
   }
 
-  .log__foot a:hover {
-    text-decoration: underline;
+  .cl__points {
+    margin: 0;
+    padding-left: 1.125rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6875rem;
   }
 
-  @media (max-width: 560px) {
-    .log__release {
+  .cl__points li {
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    color: var(--text-secondary);
+  }
+
+  .cl__points li::marker {
+    color: var(--accent);
+  }
+
+  @media (max-width: 720px) {
+    .cl__item {
       grid-template-columns: 1fr;
-      gap: 0.7rem;
+      gap: 0.875rem;
     }
 
-    .log__version {
+    .cl__aside {
+      position: static;
       flex-direction: row;
       align-items: center;
     }

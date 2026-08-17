@@ -1,8 +1,8 @@
 ---
-import Base from '../../layouts/Base.astro';
-import DocsNav from '../../components/DocsNav.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DocsNav from '../../components/docs/DocsNav.astro';
+import Prose from '../../components/ui/Prose.astro';
 import { getCollection, render } from 'astro:content';
-import { site } from '../../data/site';
 
 export async function getStaticPaths() {
   const pages = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
@@ -15,78 +15,59 @@ export async function getStaticPaths() {
 const { entry, prevPage, nextPage, pages } = Astro.props;
 const { Content } = await render(entry);
 
-const pageURL = new URL(`/docs/${entry.id}`, site.brandUrl).toString();
-
-const breadcrumbSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: site.brandUrl },
-    { '@type': 'ListItem', position: 2, name: 'Docs', item: new URL('/docs', site.brandUrl).toString() },
-    { '@type': 'ListItem', position: 3, name: entry.data.title, item: pageURL },
-  ],
-};
+const crumbs = [
+  { name: 'Docs', path: '/docs' },
+  { name: entry.data.title, path: `/docs/${entry.id}` },
+];
 ---
 
-<Base
-  title={`${entry.data.title} · Docs · ${site.name}`}
+<BaseLayout
+  title={`${entry.data.title} · Docs`}
   description={entry.data.description}
-  structuredData={[breadcrumbSchema]}
+  path={`/docs/${entry.id}`}
+  image="/og/docs.png"
+  breadcrumbs={crumbs}
 >
-  <section class="docpage section">
-    <div class="container docpage__inner">
-      <DocsNav pages={pages} activeId={entry.id} />
+  <section class="section shell docpage">
+    <DocsNav pages={pages} activeId={entry.id} />
 
-      <article class="docpage__main">
-        <p class="tick-label docpage__eyebrow" data-reveal>
-          <span class="tick-accent">[{entry.data.category.toLowerCase()}]</span>
-        </p>
-        <h1 class="display docpage__title" data-reveal style="--reveal-delay: 30ms">
-          {entry.data.title}
-        </h1>
-        <p class="docpage__desc" data-reveal style="--reveal-delay: 60ms">
-          {entry.data.description}
-        </p>
+    <article class="docpage__main">
+      <p class="docpage__eyebrow">{entry.data.category}</p>
+      <h1 class="docpage__title">{entry.data.title}</h1>
+      <p class="docpage__desc">{entry.data.description}</p>
 
-        <div class="docpage__body prose-max" data-reveal style="--reveal-delay: 100ms">
-          <Content />
-        </div>
+      <Prose class="docpage__body">
+        <Content />
+      </Prose>
 
-        {(prevPage || nextPage) && (
-          <nav class="docpage__nav hairline-top" aria-label="More docs">
+      {
+        (prevPage || nextPage) && (
+          <nav class="docpage__nav" aria-label="More docs">
             {prevPage && (
-              <a href={`/docs/${prevPage.id}`} class="docpage__nav-link docpage__nav-link--prev">
-                <span class="docpage__nav-label">&larr; previous</span>
+              <a href={`/docs/${prevPage.id}`} class="docpage__nav-link">
+                <span class="docpage__nav-label">&larr; Previous</span>
                 <span class="docpage__nav-title">{prevPage.data.title}</span>
               </a>
             )}
             {nextPage && (
               <a href={`/docs/${nextPage.id}`} class="docpage__nav-link docpage__nav-link--next">
-                <span class="docpage__nav-label">next &rarr;</span>
+                <span class="docpage__nav-label">Next &rarr;</span>
                 <span class="docpage__nav-title">{nextPage.data.title}</span>
               </a>
             )}
           </nav>
-        )}
-      </article>
-    </div>
+        )
+      }
+    </article>
   </section>
-</Base>
+</BaseLayout>
 
 <script>
-  // Jump to and flash-highlight the exact text a search result matched on,
-  // passed in via ?hl=... from DocsSearch.astro. Falls back to a no-op if the
-  // text can't be found (e.g. content changed since the search index was built).
   const params = new URLSearchParams(location.search);
   const hl = params.get('hl');
   const field = params.get('in');
 
   if (hl) {
-    // Scope the search to wherever this specific match came from — a common
-    // word like "the" appears many times on a page, so searching the whole
-    // article would find an earlier, unrelated occurrence instead of the one
-    // this result actually points at (and would fight the browser's own
-    // scroll-to-heading jump for anchor links).
     const hashId = location.hash ? decodeURIComponent(location.hash.slice(1)) : '';
     const root =
       (hashId && document.getElementById(hashId)) ||
@@ -103,10 +84,6 @@ const breadcrumbSchema = {
       },
     });
 
-    // Search one combined string across every text node (in document order) so a
-    // match is still found even when it's split across inline markup — a link,
-    // inline code, bold text — and always resolves to the first occurrence on
-    // the page, no matter how many times it appears later on.
     const segments: { node: Text; start: number; end: number }[] = [];
     let combined = '';
     let node: Node | null;
@@ -161,7 +138,7 @@ const breadcrumbSchema = {
 </script>
 
 <style>
-  .docpage__inner {
+  .docpage {
     max-width: 68rem;
     display: grid;
     grid-template-columns: 14rem 1fr;
@@ -169,288 +146,44 @@ const breadcrumbSchema = {
     align-items: start;
   }
 
-  .docpage__inner :global(.docsnav) {
+  .docpage :global(.docsnav) {
     position: sticky;
-    top: calc(3.8rem + 2.5rem);
+    top: calc(var(--nav-h) + 1.5rem);
   }
 
   .docpage__main {
     min-width: 0;
-    padding-inline: clamp(1rem, 3.25vw, 2.1rem);
     overflow-x: auto;
   }
 
   .docpage__eyebrow {
     margin-bottom: 0.7rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
   }
 
   .docpage__title {
     font-size: clamp(1.9rem, 4.5vw, 2.7rem);
+    letter-spacing: -0.03em;
   }
 
   .docpage__desc {
     margin-top: 0.9rem;
-    color: var(--text-2);
+    color: var(--text-secondary);
     max-width: 40em;
   }
 
   .docpage__body {
     margin-top: 2.6rem;
-    max-width: none;
-  }
-
-  .docpage__body :global(h2) {
-    margin-top: 2.2rem;
-    margin-bottom: 0.8rem;
-    font-size: 1.35rem;
-    font-weight: 640;
-    letter-spacing: -0.015em;
-  }
-
-  .docpage__body :global(h3) {
-    margin-top: 1.9rem;
-    margin-bottom: 0.7rem;
-    font-size: 1.15rem;
-    font-weight: 620;
-    letter-spacing: -0.01em;
-  }
-
-  .docpage__body :global(h2:first-child),
-  .docpage__body :global(h3:first-child) {
-    margin-top: 0;
-  }
-
-  .docpage__body :global(p) {
-    margin-top: 1rem;
-    color: var(--text-2);
-    line-height: 1.75;
-  }
-
-  .docpage__body :global(p:first-child) {
-    margin-top: 0;
-  }
-
-  .docpage__body :global(strong) {
-    color: var(--text);
-    font-weight: 620;
-  }
-
-  .docpage__body :global(a) {
-    color: var(--accent-text);
-  }
-
-  .docpage__body :global(a:hover) {
-    text-decoration: underline;
-  }
-
-  .docpage__body :global(ul),
-  .docpage__body :global(ol) {
-    margin-top: 1rem;
-    padding-left: 1.3rem;
-    color: var(--text-2);
-    line-height: 1.75;
-  }
-
-  .docpage__body :global(li) {
-    margin-top: 0.3rem;
-  }
-
-  .docpage__body :global(li > ul),
-  .docpage__body :global(li > ol) {
-    margin-top: 0.3rem;
-  }
-
-  .docpage__body :global(code) {
-    font-family: var(--font-mono);
-    font-size: 0.88em;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    padding: 0.12em 0.4em;
-  }
-
-  .docpage__body :global(pre) {
-    margin-top: 1.2rem;
-    padding: 1rem 1.1rem;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--surface) !important;
-    color: var(--text-2) !important;
-    overflow-x: auto;
-  }
-
-  /* override Shiki's baked-in per-token colors so code blocks follow the site's light/dark theme */
-  .docpage__body :global(pre span) {
-    color: inherit !important;
-  }
-
-  .docpage__body :global(pre code) {
-    background: none;
-    border: none;
-    padding: 0;
-  }
-
-  .docpage__body :global(blockquote) {
-    margin-top: 1.2rem;
-    padding-left: 1.1rem;
-    border-left: 2px solid var(--border-strong);
-    color: var(--text-2);
-    font-style: italic;
-  }
-
-  .docpage__body :global(hr) {
-    margin-block: 2rem;
-    border: none;
-    border-top: 1px solid var(--border);
-  }
-
-  /* tables — keep real table layout so columns align */
-  .docpage__body :global(table) {
-    margin-top: 1.4rem;
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.92em;
-  }
-
-  .docpage__body :global(th),
-  .docpage__body :global(td) {
-    padding: 0.65em 1em;
-    border: 1px solid var(--border);
-    text-align: left;
-    vertical-align: middle;
-    line-height: 1.45;
-  }
-
-  .docpage__body :global(th) {
-    background: var(--surface-2);
-    color: var(--text);
-    font-weight: 620;
-    white-space: nowrap;
-  }
-
-  .docpage__body :global(td) {
-    color: var(--text-2);
-  }
-
-  .docpage__body :global(td:first-child) {
-    color: var(--text);
-    white-space: nowrap;
-  }
-
-  .docpage__body :global(td code) {
-    white-space: nowrap;
-  }
-
-  /* markdown syntax guide (editing-and-markdown.md) */
-  .docpage__body :global(.syntax-guide) {
-    margin-top: 1.4rem;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    overflow: hidden;
-    font-size: 0.92em;
-  }
-
-  .docpage__body :global(.syntax-guide__row) {
-    display: grid;
-    grid-template-columns: minmax(11rem, 1.1fr) 1fr;
-    gap: 1.25rem;
-    align-items: center;
-    padding: 0.7rem 1.05rem;
-    border-top: 1px solid var(--border);
-  }
-
-  .docpage__body :global(.syntax-guide__row:first-child) {
-    border-top: none;
-  }
-
-  .docpage__body :global(.syntax-guide__row--head) {
-    background: var(--surface-2);
-    color: var(--text);
-    font-weight: 620;
-  }
-
-  .docpage__body :global(.syntax-guide__syntax) {
-    color: var(--text);
-    line-height: 1.7;
-  }
-
-  .docpage__body :global(.syntax-guide__result) {
-    color: var(--text-2);
-    min-width: 0;
-  }
-
-  /* Geist Mono collapses # / - advance widths; use system mono in this guide. */
-  .docpage__body :global(.syntax-guide code) {
-    display: inline-block;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    white-space: nowrap;
-    vertical-align: baseline;
-    line-height: 1.35;
-    padding: 0.2em 0.5em;
-  }
-
-  @media (max-width: 560px) {
-    .docpage__body :global(.syntax-guide__row) {
-      grid-template-columns: 1fr;
-      gap: 0.35rem;
-      padding: 0.75rem 0.9rem;
-    }
-  }
-
-  /* design-philosophy callouts */
-  .docpage__body :global(.callout) {
-    margin-top: 1.6rem;
-    padding: 1rem 1.2rem;
-    background: var(--accent-soft);
-    border-left: 3px solid var(--accent);
-    border-radius: 0 10px 10px 0;
-  }
-
-  .docpage__body :global(.callout p) {
-    margin-top: 0.6rem;
-    color: var(--text-2);
-  }
-
-  .docpage__body :global(.callout p:first-child) {
-    margin-top: 0;
-  }
-
-  .docpage__body :global(.callout__label) {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: lowercase;
-    color: var(--accent-text);
-  }
-
-  /* static search-ranking demo (search-and-colon-commands.md) */
-  .docpage__body :global(.docs-demo) {
-    margin-top: 1.4rem;
-    width: min(30rem, 100%);
-  }
-
-  .docpage__body :global(.docs-demo__query) {
-    padding: 0.6rem 0.9rem;
-    font-family: var(--font-mono);
-    font-size: 0.88rem;
-    color: var(--accent-text);
-    border-bottom: 1px solid var(--border);
-  }
-
-  .docpage__body :global(.docs-demo__results) {
-    padding: 0.4rem;
-    display: grid;
-    gap: 0.15rem;
-  }
-
-  .docpage__foot {
-    margin-top: 3.5rem;
   }
 
   .docpage__nav {
     margin-top: 3.5rem;
     padding-top: 1.6rem;
+    border-top: 1px solid var(--border-color);
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1.5rem;
@@ -462,11 +195,6 @@ const breadcrumbSchema = {
     flex-direction: column;
     gap: 0.3rem;
     color: inherit;
-    text-decoration: none;
-  }
-
-  .docpage__nav-link--prev {
-    grid-column: 1;
   }
 
   .docpage__nav-link--next {
@@ -476,12 +204,12 @@ const breadcrumbSchema = {
 
   .docpage__nav-label {
     font-size: 0.78rem;
-    color: var(--muted);
+    color: var(--text-muted);
   }
 
   .docpage__nav-title {
     font-size: 0.94rem;
-    color: var(--accent-text);
+    color: var(--accent);
   }
 
   .docpage__nav-link:hover .docpage__nav-title {
@@ -489,16 +217,12 @@ const breadcrumbSchema = {
   }
 
   @media (max-width: 720px) {
-    .docpage__inner {
+    .docpage {
       grid-template-columns: 1fr;
     }
 
-    .docpage__inner :global(.docsnav) {
+    .docpage :global(.docsnav) {
       position: static;
-    }
-
-    .docpage__main {
-      padding-inline: 0;
     }
 
     .docpage__nav {
@@ -511,10 +235,9 @@ const breadcrumbSchema = {
     }
   }
 
-  /* flash-highlight for a search result's exact match, added by the inline script above */
   :global(mark.docsearch-target-hl) {
-    background: var(--accent-soft);
-    color: var(--accent-text);
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    color: var(--accent);
     border-radius: 3px;
     padding-inline: 0.08em;
     transition:

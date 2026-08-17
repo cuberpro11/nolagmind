@@ -1,0 +1,139 @@
+---
+import { site, stats } from '../../data/site';
+import type { FaqItem } from '../../data/faq';
+
+/**
+ * Structured data as a single `@graph`, so entities cross-reference by @id
+ * instead of repeating themselves. Rendered as static HTML on every page —
+ * AI crawlers do not run JavaScript, so this must never be client-generated.
+ */
+interface Props {
+  path: string;
+  /**
+   * FAQ items to emit as a FAQPage node. Pass these only from a page that
+   * actually renders the questions — the schema must match what a reader sees.
+   * The homepage passes the global list; /vs pages pass their own.
+   */
+  faqItems?: FaqItem[];
+  /** Breadcrumb trail, excluding Home (which is prepended). */
+  breadcrumbs?: Array<{ name: string; path: string }>;
+  /** Emits an Article node. For dated, editorial pages such as /vs/*. */
+  article?: {
+    headline: string;
+    description?: string;
+    /** ISO date. Also used as datePublished when that is not given separately. */
+    dateModified: string;
+    datePublished?: string;
+  };
+}
+
+const { path, faqItems = [], breadcrumbs = [], article } = Astro.props;
+
+const org = `${site.url}/#organization`;
+const website = `${site.url}/#website`;
+const app = `${site.url}/#software`;
+
+const graph: Record<string, unknown>[] = [
+  {
+    '@type': 'Organization',
+    '@id': org,
+    name: site.name,
+    url: site.url,
+    email: site.email,
+    logo: {
+      '@type': 'ImageObject',
+      url: new URL('/favicon.svg', site.url).href,
+    },
+  },
+  {
+    '@type': 'WebSite',
+    '@id': website,
+    url: site.url,
+    name: site.name,
+    description: site.description,
+    publisher: { '@id': org },
+    inLanguage: 'en-US',
+  },
+  {
+    '@type': 'SoftwareApplication',
+    '@id': app,
+    name: site.name,
+    applicationCategory: 'ProductivityApplication',
+    applicationSubCategory: 'Note-taking',
+    operatingSystem: 'macOS 11.0 or later, Apple Silicon',
+    softwareVersion: site.version,
+    downloadUrl: site.downloadUrl,
+    installUrl: new URL('/download', site.url).href,
+    url: site.url,
+    description: site.description,
+    isAccessibleForFree: true,
+    publisher: { '@id': org },
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+      availability: 'https://schema.org/InStock',
+    },
+    featureList: [
+      'Plain Markdown files stored locally — no database, no proprietary format',
+      'Works fully offline with no account and no cloud service',
+      `${stats.shortcuts} keyboard shortcuts covering every part of the app`,
+      `${stats.colonCommands} colon commands that turn the search bar into a command palette`,
+      'User-authored custom slash commands for reusable snippets and templates',
+      'Full-text search across the content of every note in the vault, run locally',
+      `${stats.themes} built-in themes, including ${stats.developerThemes} official developer palettes`,
+      'Mind maps and task boards as first-class note types in the same vault',
+      `Up to ${stats.maxPanes} split panes per workspace, with per-pane history`,
+      'Wikilinks, backlinks, and a force-directed graph view',
+      'No AI, no telemetry, and no analytics',
+    ],
+  },
+];
+
+if (faqItems.length > 0) {
+  graph.push({
+    '@type': 'FAQPage',
+    '@id': `${new URL(path, site.url).href}#faq`,
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    })),
+  });
+}
+
+if (breadcrumbs.length > 0) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    '@id': `${new URL(path, site.url).href}#breadcrumbs`,
+    itemListElement: [{ name: 'Home', path: '/' }, ...breadcrumbs].map((crumb, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: crumb.name,
+      item: new URL(crumb.path, site.url).href,
+    })),
+  });
+}
+
+if (article) {
+  const pageUrl = new URL(path, site.url).href;
+  graph.push({
+    '@type': 'Article',
+    '@id': `${pageUrl}#article`,
+    headline: article.headline,
+    description: article.description ?? site.description,
+    datePublished: article.datePublished ?? article.dateModified,
+    dateModified: article.dateModified,
+    author: { '@id': org },
+    publisher: { '@id': org },
+    isPartOf: { '@id': website },
+    about: { '@id': app },
+    mainEntityOfPage: pageUrl,
+    inLanguage: 'en-US',
+  });
+}
+
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+---
+
+<script type="application/ld+json" is:inline set:html={jsonLd} />

@@ -1,0 +1,207 @@
+---
+/**
+ * A board note. Boards are a first-class note type living in the same vault as
+ * markdown notes, with lists, subtasks, labels, priority, difficulty, due dates
+ * and blocking relationships. Lists stack vertically as rows, matching the
+ * actual app's board view (not a side-by-side kanban layout).
+ */
+const lists = [
+  {
+    name: 'Backlog',
+    tasks: [
+      { title: 'Audit theme contrast', labels: ['design'], priority: 'Low' },
+      { title: 'Port shortcut sheet', labels: ['docs'], subtasks: '0/4' },
+    ],
+  },
+  {
+    name: 'In progress',
+    tasks: [
+      {
+        title: 'Rewrite search indexing',
+        labels: ['perf'],
+        priority: 'High',
+        due: 'Fri',
+        subtasks: '3/5',
+      },
+      { title: 'Batch IPC for previews', labels: ['perf'], priority: 'Medium' },
+    ],
+  },
+  {
+    name: 'Done',
+    tasks: [
+      { title: 'Persist backlink index', labels: ['perf'], done: true },
+      { title: 'Ship 44th theme', labels: ['design'], done: true },
+    ],
+  },
+] as const;
+---
+
+<div class="bd">
+  {
+    lists.map((list) => (
+      <div class="bd__list">
+        <div class="bd__list-head">
+          <svg class="bd__chevron" width="10" height="10" viewBox="0 0 12 12" aria-hidden="true">
+            <path
+              d="M3 4.5L6 7.5L9 4.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>{list.name}</span>
+        </div>
+        <div class="bd__rows">
+          {list.tasks.map((task) => (
+            <div class:list={['bd__row', 'done' in task && task.done && 'is-done']}>
+              <span class="bd__check" aria-hidden="true" />
+              <span class="bd__title">{task.title}</span>
+              <div class="bd__meta">
+                {task.labels.map((label) => (
+                  <span class="bd__pill bd__pill--label">{label}</span>
+                ))}
+                {'priority' in task && task.priority && (
+                  <span class="bd__pill">{task.priority}</span>
+                )}
+                {'due' in task && task.due && <span class="bd__pill">{task.due}</span>}
+                {'subtasks' in task && task.subtasks && (
+                  <span class="bd__pill">{task.subtasks}</span>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .bd {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    padding: 0.875rem 1rem;
+    overflow: hidden;
+    background: var(--bg-primary);
+  }
+
+  .bd__list {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .bd__list-head {
+    display: flex;
+    align-items: center;
+    gap: 0.3125rem;
+    padding-inline: 0.125rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .bd__chevron {
+    flex-shrink: 0;
+    color: var(--text-secondary);
+  }
+
+  .bd__rows {
+    display: flex;
+    flex-direction: column;
+    margin-top: 0.25rem;
+  }
+
+  .bd__row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 1.75rem;
+    padding-block: 0.3125rem;
+    border-top: 1px solid var(--border-color);
+    transition: background-color 0.4s var(--ease-out), border-color 0.4s var(--ease-out);
+  }
+
+  .bd__list .bd__row:last-child {
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  /* Match EditorPane checkboxes: neutral square, checked fills with primary
+     text and ticks in the page background color. */
+  .bd__check {
+    flex-shrink: 0;
+    position: relative;
+    width: 0.6875rem;
+    height: 0.6875rem;
+    border-radius: 0.125rem;
+    border: 1.5px solid var(--text-secondary);
+  }
+
+  .bd__row.is-done .bd__check {
+    background: var(--text-primary);
+    border-color: var(--text-primary);
+  }
+
+  .bd__row.is-done .bd__check::after {
+    content: '';
+    position: absolute;
+    left: 0.15625rem;
+    top: 0.03125rem;
+    width: 0.15625rem;
+    height: 0.28125rem;
+    border: solid var(--bg-primary);
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+
+  .bd__title {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.6875rem;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bd__row.is-done .bd__title {
+    color: var(--text-muted);
+    text-decoration: line-through;
+  }
+
+  .bd__meta {
+    flex-shrink: 0;
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+  }
+
+  .bd__pill {
+    font-family: var(--font-mono);
+    font-size: 0.5625rem;
+    padding: 0.0625rem 0.3125rem;
+    border-radius: 0.1875rem;
+    white-space: nowrap;
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+  }
+
+  .bd__pill--label {
+    color: var(--text-secondary);
+  }
+
+  /* Two lists is enough of the idea on a phone. */
+  @media (max-width: 640px) {
+    .bd {
+      padding: 0.625rem 0.75rem;
+    }
+
+    .bd__list:last-child {
+      display: none;
+    }
+  }
+</style>

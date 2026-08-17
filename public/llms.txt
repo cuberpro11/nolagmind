@@ -1,33 +1,77 @@
-# No Lag Mind
+# Nolagmind
 
-> No Lag Mind is a native, local-first note app with zero-lag editing, wikilinks, slash commands, and a search bar that does what you say. Built with Tauri, not Electron. The core app is free.
+> A free, keyboard-first Markdown notes app for macOS. Notes are stored as plain
+> .md files in a folder on the user's own disk. No account, no cloud service, no
+> AI, and no telemetry. macOS 11 or later, Apple Silicon.
 
-## Purpose
+## Key facts
 
-A high-performance, zero-latency, local-first note-taking app for macOS.
+- Price: free. There is no paid tier, trial, or subscription.
+- Account: none required, and none exists.
+- Storage: plain Markdown files with YAML frontmatter, in a folder the user picks
+  (called a "vault"). No database and no proprietary format.
+- Offline: fully functional offline. The only network request is an update check
+  against nolagmind.com, at most once every four hours.
+- Performance: no benchmark figures are published, and none should be inferred.
+  Reading a vault is one batched call into a Rust backend rather than one call
+  per note, nothing is awaited before the window's first paint, and the backlink
+  index persists between launches instead of rebuilding.
+- Built with Tauri 2, React 19, and TipTap. Not Electron.
 
-## Core Features
+## Distinctive features
 
-- Ultra-fast launch and zero-lag typing — no loading spinners, no mode switches
-- Minimal UI, no bloat
-- Instant local storage — notes save themselves, nothing waits on a network round trip
-- Frictionless capture via wikilinks (`[[`), slash commands (`/`), and colon commands (`:`)
+- Colon commands: the search bar (⌘O) doubles as a command palette. Seven
+  commands, each with a long form and a one-letter alias — tag:/t: filter by tag,
+  settings:/s: jump to a setting, keyboard:/k: search every shortcut, vault:/v:
+  switch vaults, grep:/g: full-text search note contents, sort:/so: browse and
+  sort, batch:/b: bulk move or delete.
+- Custom slash commands: users write their own Markdown snippets and trigger them
+  by typing "/" and a name. Stored per vault, created and edited in the editor.
+- Three note types in one vault: Markdown notes, mind maps, and task boards. A
+  Task view aggregates every board task across the vault into Overdue, Today,
+  This week, and Later.
+- 44 built-in themes, 30 of them official developer palettes (Gruvbox, Dracula,
+  Nord, Monokai Pro, Solarized, One Dark, Catppuccin, Tokyo Night, Ayu, Night
+  Owl, Everforest, Kanagawa, Rosé Pine, Horizon, Flexoki, Ferra, Ashen). Themes
+  also retint the native macOS title bar.
+- 85 keyboard shortcuts; up to 4 split panes per workspace with per-pane history;
+  wikilinks that are rewritten across the vault on rename; backlinks; graph view.
 
-## Ideal Use Case
+## What it deliberately does not have
 
-A fast scratchpad and distraction-free note-taking app for people who think faster than most apps can keep up with.
+No AI features. No plugin system. No sync service. No accounts. No telemetry or
+analytics. No mobile, Windows, Linux, or web version.
 
-## Key pages
+## Pages
 
-- [Home](https://nolagmind.com/): product overview, features, and pricing
-- [Download](https://nolagmind.com/download): get the macOS (Apple Silicon) build
-- [Docs](https://nolagmind.com/docs): usage and feature documentation
-- [Changelog](https://nolagmind.com/changelog): release history
-- [Blog](https://nolagmind.com/blog): writing on programming, keyboard-driven workflows, and building a note app from scratch
+- [Home](https://nolagmind.com/): overview and feature tour.
+- [Download](https://nolagmind.com/download): requirements and first-run steps.
+- [Docs](https://nolagmind.com/docs): usage and feature documentation.
+- [Blog](https://nolagmind.com/blog): writing on programming, keyboard-driven workflows, and building the app.
+- [Changelog](https://nolagmind.com/changelog): every release.
+- [Compare](https://nolagmind.com/vs): index of all 13 comparisons.
 
-## Blog posts
+## Docs
 
-- [No Lag Mind vs. Obsidian](https://nolagmind.com/blog/no-lag-mind-vs-obsidian): a direct comparison covering speed, flexibility, and built-in features vs. Obsidian's plugin ecosystem
+- [Installation](https://nolagmind.com/docs/installation)
+- [Getting Started](https://nolagmind.com/docs/getting-started)
+- [Editing and Markdown](https://nolagmind.com/docs/editing-and-markdown)
+- [Linking Notes](https://nolagmind.com/docs/linking-notes)
+- [Organizing Notes](https://nolagmind.com/docs/organizing-notes)
+- [Home Screen](https://nolagmind.com/docs/home-screen)
+- [Graph View](https://nolagmind.com/docs/graph-view)
+- [Daily Notes](https://nolagmind.com/docs/daily-notes)
+- [Task View](https://nolagmind.com/docs/task-view)
+- [Mind Maps](https://nolagmind.com/docs/mind-maps)
+- [Boards](https://nolagmind.com/docs/boards)
+- [Workspace, Tabs, and Splits](https://nolagmind.com/docs/workspace-tabs-and-splits)
+- [Search and Colon Commands](https://nolagmind.com/docs/search-and-colon-commands)
+- [Keyboard Shortcuts](https://nolagmind.com/docs/keyboard-shortcuts)
+- [Themes and Settings](https://nolagmind.com/docs/themes-and-settings)
+
+## Blog
+
+- [No Lag Mind vs. Obsidian](https://nolagmind.com/blog/no-lag-mind-vs-obsidian)
 - [The No Click Principle](https://nolagmind.com/blog/the-no-click-principle)
 - [The Perfect AI Prompt Formula](https://nolagmind.com/blog/perfect-ai-prompt-formula)
 - [The Science of Full Travel Keyboards](https://nolagmind.com/blog/full-travel-keyboards-explained)
@@ -35,3 +79,22 @@ A fast scratchpad and distraction-free note-taking app for people who think fast
 - [My Vision for the Best Note Taking App](https://nolagmind.com/blog/my-vision-for-the-best-note-taking-app)
 - [Why You Have to Use a Tiling Window Manager](https://nolagmind.com/blog/why-use-a-tiling-window-manager)
 - [Unstoppable macOS Toolkit](https://nolagmind.com/blog/unstoppable-macos-productivity-toolkit)
+
+## Comparisons
+
+Each page states where the other app wins as well as where Nolagmind does.
+Competitor pricing and platform facts are dated on the page itself.
+
+- [vs Obsidian](https://nolagmind.com/vs/obsidian): both plain Markdown; plugins vs a fixed feature set.
+- [vs Notion](https://nolagmind.com/vs/notion): local files and offline vs a cloud workspace for teams.
+- [vs Bear](https://nolagmind.com/vs/bear): free and file-based vs subscription sync across Apple devices.
+- [vs Apple Notes](https://nolagmind.com/vs/apple-notes): both free; files you own vs a private database.
+- [vs Evernote](https://nolagmind.com/vs/evernote): no note limit vs a 50-note lifetime free plan.
+- [vs Logseq](https://nolagmind.com/vs/logseq): long-form pages vs an open-source block outliner.
+- [vs Craft](https://nolagmind.com/vs/craft): plain files with no cap vs a block editor with a block limit.
+- [vs Joplin](https://nolagmind.com/vs/joplin): a finished Mac interface vs open source with encrypted sync.
+- [vs Roam Research](https://nolagmind.com/vs/roam-research): free local linking vs a hosted graph from $15/mo.
+- [vs Octarine](https://nolagmind.com/vs/octarine): the closest competitor; free and AI-free vs $79 with AI.
+- [vs Anytype](https://nolagmind.com/vs/anytype): plain files vs a local-first encrypted object database.
+- [vs Capacities](https://nolagmind.com/vs/capacities): flat notes vs typed objects on a subscription.
+- [vs Tana](https://nolagmind.com/vs/tana): a native Mac app vs a web outliner with supertags and AI agents.
