@@ -25,6 +25,12 @@ interface Props {
     dateModified: string;
     datePublished?: string;
   };
+  /** Numbered steps the page actually shows. Emits HowTo JSON-LD. */
+  howTo?: {
+    name: string;
+    description?: string;
+    steps: Array<{ name: string; text: string }>;
+  };
 }
 
 const {
@@ -37,6 +43,7 @@ const {
   breadcrumbs = [],
   publishedTime,
   article,
+  howTo,
 } = Astro.props;
 ---
 
@@ -48,12 +55,13 @@ const {
     <meta name="theme-color" content={defaultTheme.colors['--bg-primary']} />
 
     <SEO {title} {description} {path} {image} {noindex} {publishedTime} />
-    <JsonLd {path} {faqItems} {breadcrumbs} {article} />
+    <JsonLd {path} {faqItems} {breadcrumbs} {article} {howTo} />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM feed" />
 
     <link
       rel="preload"

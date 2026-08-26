@@ -8,17 +8,18 @@ import { site } from '../../data/site';
 const pages = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
 
 const principles = [
-  { name: 'Local-first', blurb: 'Your notes are plain markdown files on your disk. No account, no lock-in.' },
+  { name: 'Local-first', blurb: 'Your notes live in a folder you pick. No account, no lock-in.' },
   { name: 'Keyboard-first', blurb: 'Everything has a shortcut. The mouse is optional, never required.' },
-  { name: 'Markdown-native', blurb: 'What you see is what gets saved — never a proprietary format.' },
+  { name: 'File-based', blurb: 'Notes and mind maps are Markdown. Boards are JSON beside them, not a hidden database.' },
   { name: 'Built for speed', blurb: 'Stays instant whether your vault has ten notes or ten thousand.' },
 ];
 
 const categoryBlurbs: Record<string, string> = {
-  'Get Started': 'Install the app and get your first vault, note, and link.',
+  'Get Started': 'Install the app, create a vault, and bring notes you already have.',
   'Core Concepts': 'How writing, linking, and organizing notes fit together.',
   'Views & Workspace': 'Every way to look at your vault, and how to arrange them on screen.',
-  Reference: 'Cheat sheets, and the systems running underneath.',
+  Reference: 'Shortcuts, search, settings, and how files are stored.',
+  Help: 'What the app does not do, and what to try when something goes wrong.',
 };
 
 const groups: { category: string; pages: typeof pages }[] = [];
@@ -31,7 +32,7 @@ for (const p of pages) {
   }
 }
 
-const description = `Usage and feature documentation for ${site.name} — every feature, every keyboard shortcut, and the systems behind them.`;
+const description = `Usage documentation for ${site.name} — vaults, editing, views, shortcuts, file format, and troubleshooting.`;
 ---
 
 <BaseLayout
@@ -43,7 +44,7 @@ const description = `Usage and feature documentation for ${site.name} — every 
 >
   <PageHeader
     title="Docs."
-    lede={`Everything you need to use ${site.name} well — every feature, every keyboard shortcut, and a few notes on why it's built the way it is. New here? Start with Getting Started below.`}
+    lede={`How to use ${site.name}: install it, write and link notes, and look up shortcuts and settings when you need them. New here? Start with Getting Started below.`}
     breadcrumbs={[{ name: 'Docs', path: '/docs' }]}
   >
     <div class="docshome__search">

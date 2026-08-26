@@ -30,6 +30,18 @@ export const site = {
 } as const;
 
 /**
+ * Absolute page URL with a trailing slash, matching Netlify pretty URLs and
+ * the sitemap. Home is already `/`.
+ */
+export function pageUrl(path: string): string {
+  const url = new URL(path, site.url);
+  if (url.pathname !== '/' && !url.pathname.endsWith('/')) {
+    url.pathname += '/';
+  }
+  return url.href;
+}
+
+/**
  * Numbers used in marketing copy. Every one is a COUNT of something that
  * exists in the note-app source, checked against it — never a measurement.
  *

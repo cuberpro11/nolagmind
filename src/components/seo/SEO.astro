@@ -1,5 +1,5 @@
 ---
-import { site } from '../../data/site';
+import { site, pageUrl } from '../../data/site';
 
 /**
  * All head-level SEO for a page. Every value falls back to `site`, so a page
@@ -27,7 +27,7 @@ const {
   publishedTime,
 } = Astro.props;
 
-const canonical = new URL(path, site.url).href;
+const canonical = pageUrl(path);
 const imageUrl = new URL(image, site.url).href;
 // Home keeps the bare brand name; every other page gets the suffix.
 const fullTitle = path === '/' ? `${site.name} — ${site.tagline}` : `${title} · ${site.name}`;

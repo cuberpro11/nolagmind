@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import DocsNav from '../../components/docs/DocsNav.astro';
 import Prose from '../../components/ui/Prose.astro';
 import { getCollection, render } from 'astro:content';
+import type { FaqItem } from '../../data/faq';
 
 export async function getStaticPaths() {
   const pages = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
@@ -19,6 +20,33 @@ const crumbs = [
   { name: 'Docs', path: '/docs' },
   { name: entry.data.title, path: `/docs/${entry.id}` },
 ];
+
+/**
+ * FAQPage schema must match the visible headings. Strip markup so answer
+ * engines quote plain text, same rule as `src/data/faq.ts`.
+ */
+function faqFromMarkdown(body: string): FaqItem[] {
+  return body
+    .split(/^## /m)
+    .slice(1)
+    .map((section) => {
+      const nl = section.indexOf('\n');
+      const question = (nl === -1 ? section : section.slice(0, nl)).trim();
+      const raw = nl === -1 ? '' : section.slice(nl + 1).trim();
+      const answer = raw
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/`([^`]+)`/g, '$1')
+        .replace(/^[-*]\s+/gm, '')
+        .replace(/^\d+\.\s+/gm, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      return { question, answer };
+    })
+    .filter((item) => item.question && item.answer);
+}
+
+const faqItems = entry.id === 'faq' ? faqFromMarkdown(entry.body ?? '') : undefined;
 ---
 
 <BaseLayout
@@ -27,6 +55,7 @@ const crumbs = [
   path={`/docs/${entry.id}`}
   image="/og/docs.png"
   breadcrumbs={crumbs}
+  faqItems={faqItems}
 >
   <section class="section shell docpage">
     <DocsNav pages={pages} activeId={entry.id} />

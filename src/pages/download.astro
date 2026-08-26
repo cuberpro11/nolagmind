@@ -31,6 +31,11 @@ const steps = [
   path="/download"
   image="/og/download.png"
   breadcrumbs={[{ name: 'Download', path: '/download' }]}
+  howTo={{
+    name: `Install ${site.name} on Mac`,
+    description: `Download ${site.name}, drag it to Applications, pick a vault folder, and start typing.`,
+    steps: steps.map((step) => ({ name: step.title, text: step.body })),
+  }}
 >
   <PageHeader
     title="Get Nolagmind."

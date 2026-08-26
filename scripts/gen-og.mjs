@@ -9,7 +9,7 @@
  * into it is not reliable across machines. At card size the difference is not
  * visible, and correctness beats a font match here.
  */
-import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import sharp from 'sharp';
@@ -130,11 +130,6 @@ const cards = {
     title: 'Every release.',
     subtitle: 'What changed, newest first.',
   },
-  blog: {
-    eyebrow: 'Blog',
-    title: 'Writing.',
-    subtitle: 'Notes on keyboards, workflows, and building the app.',
-  },
   docs: {
     eyebrow: 'Docs',
     title: 'How it all works.',
@@ -219,6 +214,21 @@ const comparisonSlugs = [...comparisonsSrc.matchAll(/slug:\s*'([^']+)'/g)].map((
 const missingCards = comparisonSlugs.filter((slug) => !cards[`vs-${slug}`]);
 if (missingCards.length) {
   throw new Error(`Missing OG card(s) for: ${missingCards.map((s) => `vs-${s}`).join(', ')}`);
+}
+
+// llms.txt is hand-written; fail if a docs page or comparison is missing from it.
+const llms = readFileSync(join(root, 'public', 'llms.txt'), 'utf8');
+const docSlugs = readdirSync(join(root, 'src', 'content', 'docs'))
+  .filter((file) => file.endsWith('.md'))
+  .map((file) => file.slice(0, -3));
+const missingDocs = docSlugs.filter((slug) => !llms.includes(`/docs/${slug}`));
+const missingVs = comparisonSlugs.filter((slug) => !llms.includes(`/vs/${slug}`));
+if (missingDocs.length || missingVs.length) {
+  const parts = [
+    ...missingDocs.map((slug) => `/docs/${slug}`),
+    ...missingVs.map((slug) => `/vs/${slug}`),
+  ];
+  throw new Error(`llms.txt is missing: ${parts.join(', ')}`);
 }
 
 mkdirSync(outDir, { recursive: true });

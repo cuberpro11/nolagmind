@@ -2,7 +2,7 @@
 title: "Workspace: Tabs & Splits"
 description: Split panes, workspace tabs, and the keyboard-only sidebar.
 category: Views & Workspace
-order: 12
+order: 13
 ---
 
 Splits and tabs both let you see more than one note at a time — they just work at different scales.

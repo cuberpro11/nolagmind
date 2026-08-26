@@ -11,6 +11,8 @@ No account, no installer wizard, no license key. Grab the app, drag it into Appl
 
 Today, Nolagmind ships for **macOS on Apple Silicon**. Intel Mac and Windows builds are on the roadmap — join the [Discord](https://discord.gg/8bCf3mqvh) to hear the moment they ship.
 
+Requires **macOS 11 or later**.
+
 ## Downloading
 
 Get the latest build from the [download page](/download). It's a `.dmg` — open it, then drag **Nolagmind** into your Applications folder.
@@ -25,14 +27,10 @@ macOS will say the app is "from an unidentified developer" the first time you op
 
 You only do this once. Every launch after that opens normally, like any other app.
 
+If something still won't open, see [FAQ & Troubleshooting](/docs/faq).
+
 ## Updates
 
-The app checks for a new version on every launch, downloads it quietly in the background, and shows a small corner banner instead of a blocking dialog. Updates install automatically the next time you quit, or immediately if you click "Restart Now." No reinstalling, no hunting for downloads — release notes show right after each update.
+The app checks for a new version every time you launch it, downloads it quietly in the background, and shows a small corner banner instead of a blocking dialog. Updates install automatically the next time you quit, or immediately if you click **Restart Now**.
 
-<div class="callout">
-
-<p class="callout__label">design note</p>
-
-Nolagmind is a native app built with Tauri, not Electron: the interface runs in your system's own webview, and the heavy lifting — search, file access, indexing — happens in compiled Rust. There's no bundled browser doing everything in JavaScript, which is why it launches in a blink and stays light while it runs.
-
-</div>
+You can also check on demand from **Settings → About → Check for Updates** (`Cmd+,`, or jump there with `settings: about`). Release notes show right after each update. No reinstalling, no hunting for downloads.

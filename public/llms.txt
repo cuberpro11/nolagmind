@@ -8,10 +8,12 @@
 
 - Price: free. There is no paid tier, trial, or subscription.
 - Account: none required, and none exists.
-- Storage: plain Markdown files with YAML frontmatter, in a folder the user picks
-  (called a "vault"). No database and no proprietary format.
-- Offline: fully functional offline. The only network request is an update check
-  against nolagmind.com, at most once every four hours.
+- Storage: a folder the user picks (called a "vault"). Markdown notes are .md
+  files with YAML frontmatter; mind maps are .mindmap.md; boards are
+  .board.json. No database. Custom slash commands and most settings live in
+  the app, keyed to the vault, not as files in the folder.
+- Offline: fully functional offline. The only network request is an update
+  check against nolagmind.com (on every launch, and from Settings → About).
 - Performance: no benchmark figures are published, and none should be inferred.
   Reading a vault is one batched call into a Rust backend rather than one call
   per note, nothing is awaited before the window's first paint, and the backlink
@@ -20,13 +22,14 @@
 
 ## Distinctive features
 
-- Colon commands: the search bar (⌘O) doubles as a command palette. Seven
+- Colon commands: the search bar (⌘O or ⌘K) doubles as a command palette. Seven
   commands, each with a long form and a one-letter alias — tag:/t: filter by tag,
   settings:/s: jump to a setting, keyboard:/k: search every shortcut, vault:/v:
   switch vaults, grep:/g: full-text search note contents, sort:/so: browse and
   sort, batch:/b: bulk move or delete.
 - Custom slash commands: users write their own Markdown snippets and trigger them
-  by typing "/" and a name. Stored per vault, created and edited in the editor.
+  by typing "/" and a name. Stored per vault in the app (not as files in the
+  folder), created and edited in the editor.
 - Three note types in one vault: Markdown notes, mind maps, and task boards. A
   Task view aggregates every board task across the vault into Overdue, Today,
   This week, and Later.
@@ -47,7 +50,6 @@ analytics. No mobile, Windows, Linux, or web version.
 - [Home](https://nolagmind.com/): overview and feature tour.
 - [Download](https://nolagmind.com/download): requirements and first-run steps.
 - [Docs](https://nolagmind.com/docs): usage and feature documentation.
-- [Blog](https://nolagmind.com/blog): writing on programming, keyboard-driven workflows, and building the app.
 - [Changelog](https://nolagmind.com/changelog): every release.
 - [Compare](https://nolagmind.com/vs): index of all 13 comparisons.
 
@@ -55,6 +57,7 @@ analytics. No mobile, Windows, Linux, or web version.
 
 - [Installation](https://nolagmind.com/docs/installation)
 - [Getting Started](https://nolagmind.com/docs/getting-started)
+- [Bring your notes](https://nolagmind.com/docs/bring-your-notes)
 - [Editing and Markdown](https://nolagmind.com/docs/editing-and-markdown)
 - [Linking Notes](https://nolagmind.com/docs/linking-notes)
 - [Organizing Notes](https://nolagmind.com/docs/organizing-notes)
@@ -68,17 +71,9 @@ analytics. No mobile, Windows, Linux, or web version.
 - [Search and Colon Commands](https://nolagmind.com/docs/search-and-colon-commands)
 - [Keyboard Shortcuts](https://nolagmind.com/docs/keyboard-shortcuts)
 - [Themes and Settings](https://nolagmind.com/docs/themes-and-settings)
-
-## Blog
-
-- [No Lag Mind vs. Obsidian](https://nolagmind.com/blog/no-lag-mind-vs-obsidian)
-- [The No Click Principle](https://nolagmind.com/blog/the-no-click-principle)
-- [The Perfect AI Prompt Formula](https://nolagmind.com/blog/perfect-ai-prompt-formula)
-- [The Science of Full Travel Keyboards](https://nolagmind.com/blog/full-travel-keyboards-explained)
-- [Mastering Keyboard Shortcuts](https://nolagmind.com/blog/mastering-keyboard-shortcuts)
-- [My Vision for the Best Note Taking App](https://nolagmind.com/blog/my-vision-for-the-best-note-taking-app)
-- [Why You Have to Use a Tiling Window Manager](https://nolagmind.com/blog/why-use-a-tiling-window-manager)
-- [Unstoppable macOS Toolkit](https://nolagmind.com/blog/unstoppable-macos-productivity-toolkit)
+- [File format and storage](https://nolagmind.com/docs/file-format-and-storage)
+- [Limitations](https://nolagmind.com/docs/limitations)
+- [FAQ and Troubleshooting](https://nolagmind.com/docs/faq)
 
 ## Comparisons
 

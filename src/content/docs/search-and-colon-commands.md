@@ -2,10 +2,12 @@
 title: Search & Colon Commands
 description: One search bar for finding notes, running commands, and jumping anywhere — plus exactly how its ranking works.
 category: Reference
-order: 13
+order: 14
 ---
 
-`Cmd+O` opens the search bar from anywhere in the app. Typed plainly, it's a fuzzy search over every note title (and alias) in your vault. Prefixed with a colon, that same bar runs colon commands — for doing things, not just finding them.
+`Cmd+O` or `Cmd+K` opens the search bar from anywhere in the app. Typed plainly, it's a fuzzy search over every note title (and alias) in your vault. Prefixed with a colon, that same bar runs colon commands — for doing things, not just finding them.
+
+Type a name that doesn't exist yet and the top row offers to create it. The same suffixes as [Getting Started](/docs/getting-started) work here: `name/` for a folder, `name/m` or `name/mindmap` for a mind map, `name/b` or `name/board` for a board.
 
 ## Colon commands
 
@@ -13,17 +15,53 @@ Each command has a short, one-letter form too.
 
 | Command | Short | What it does |
 |---|---|---|
-| `tag:` | `t:` | Filter to notes with certain tags — combine with `and` / `or`, e.g. `tag: gym or strong and smart` |
+| `tag:` | `t:` | Filter to notes with certain tags — combine with `and` / `or` |
 | `settings:` | `s:` | Jump straight to one setting by name, e.g. `settings: back links` |
 | `keyboard:` | `k:` | Search every shortcut, slash command, and markdown syntax in the app |
 | `vault:` | `v:` | Switch, create, or delete a vault by typing its name |
 | `grep:` | `g:` | Search inside the *content* of every note, not just titles |
-| `sort:` | `so:` | Browse notes by folder, note type, or any custom property |
+| `sort:` | `so:` | Browse notes by folder, note type, built-in flags, or any custom property |
 | `batch:` | `b:` | Select several notes, then move or delete them all at once |
 
-A few plain phrases jump straight to a full-pane view instead of searching notes: `graph view`, `task view`, `calendar view` / `daily calendar`, and `home` / `home screen`.
+A few plain phrases jump straight to a full-pane view instead of searching notes:
 
-Once these feel natural, the search bar mostly replaces digging through menus — `Cmd+O` plus one letter is almost always faster than reaching for the mouse.
+| Phrase | Also accepted | Opens |
+|---|---|---|
+| `graph view` | `graph` | [Graph View](/docs/graph-view) |
+| `task view` | `tasks` | [Task View](/docs/task-view) |
+| `calendar view` | `calendar`, `daily calendar` | [Daily calendar](/docs/daily-notes) |
+| `home` | `home screen` | [Home Screen](/docs/home-screen) |
+
+Once these feel natural, the search bar mostly replaces digging through menus — `Cmd+O` or `Cmd+K` plus one letter is almost always faster than reaching for the mouse.
+
+## Tag queries
+
+`tag:` / `t:` filters to notes that match a tag expression. Operators are **left-to-right**, not boolean-algebra precedence:
+
+- `tag: gym or strong and smart` means *(gym OR strong) AND smart*
+- Consecutive words are one multi-word tag until `and` or `or` appears (`tag: cool tag here` is the single tag `cool tag here`)
+
+## Sort grammar
+
+`sort:` / `so:` takes a target, then optional extra words to filter the list by name/alias (which switches ranking back to normal search — see below).
+
+| Type this | What you get |
+|---|---|
+| `sort: daily chronological` | Daily notes, oldest date first |
+| `sort: daily recent` | Daily notes, newest date first |
+| `sort: folder Work` | Notes in that folder (`sort: folder /` is the vault root) |
+| `sort: date oldest` / `sort: date newest` | By file creation date |
+| `sort: draft` | Notes with the draft property |
+| `sort: locked only` / `sort: locked not` | Locked, or everything except locked |
+| `sort: pinned only` / `sort: pinned not` | Same idea for pinned |
+| `sort: note type board` | Only boards (`markdown` / `note`, `mindmap` / `mind map`, `board`) |
+| `sort: note type board or mindmap` | Either kind — **`or` only**, not `and` |
+| `sort: priority` | A custom number property; add `asc` or `desc` |
+| `sort: done true` / `sort: done false` | A custom boolean property |
+| `sort: due recent` / `sort: due oldest` | A custom date property |
+| `sort: genre` | A custom list property; add the same `and` / `or` grammar as `tag:` |
+
+**Worked example:** `sort: folder Work groceries` first restricts to the Work folder, then — because you typed extra search text — ranks the remaining notes by the name/alias score for `groceries` instead of keeping folder order.
 
 ## How search results are ranked
 

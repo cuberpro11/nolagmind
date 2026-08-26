@@ -2,24 +2,51 @@
 title: Organizing Notes
 description: Folders, properties, tags, aliases, and moving many notes at once.
 category: Core Concepts
-order: 5
+order: 6
 ---
 
 Beyond folders, every note carries a small set of structured metadata called **properties** — open the properties panel for the current note with `Cmd+P`.
+
+## Folders and names
+
+Create a folder from `Cmd+N` or search by ending the name with `/`. Folders can nest — create one, then **Move** another folder into it (`Shift+Cmd+M`).
+
+The **File Manager** setting picks a default folder for new notes; you can still move anything afterwards.
+
+Note, mind map, and board names share one namespace per folder: you cannot have a note and a board both called `Roadmap` in the same place.
+
+Names cannot contain `/ \ : * ? " < > |`. The app shows an error instead of silently rewriting the filename.
 
 ## Built-in properties
 
 | Property | Type | What it does |
 |---|---|---|
-| `pinned` | boolean | Keeps the note at the top of your home screen and search results |
-| `locked` | boolean | Makes the editor read-only until you unlock it again |
+| `pinned` | boolean | Keeps the note at the top of your home screen (on Grid, List, and Recent Cards) and in the empty search bar. The moment you type in search, pin status stops affecting rank — see [Search & Colon Commands](/docs/search-and-colon-commands). |
+| `locked` | boolean | Makes the editor read-only until you unlock it. You can still rename, move, or delete the file. |
 | `author` | text | Free-text author field |
-| `draft` | boolean | Marks a note as a draft |
+| `draft` | boolean | Marks a note as a draft, so you can browse drafts with `sort: draft` |
 
 Every note also has built-in **tags** and **aliases**:
 
 - **Tags** categorize a note (e.g. `recipe`, `cooking`) so you can filter or search by topic — try adding one, then finding it with the `tag:` search command (see [Search & Colon Commands](/docs/search-and-colon-commands)).
 - **Aliases** are alternate names a note can also be found and linked by, in search and in `[[wikilinks]]` — see [Linking Notes](/docs/linking-notes) for how they affect search ranking and backlinks.
+
+On disk, properties live in YAML frontmatter. A typical note looks like:
+
+```yaml
+---
+pinned: true
+tags:
+  - recipe
+  - cooking
+aliases:
+  - grandma's stew
+---
+
+The body of the note starts here.
+```
+
+You can edit that YAML in any text editor; Nolagmind reads it back on the next open. See [File format & storage](/docs/file-format-and-storage) for mind maps and boards.
 
 ## Custom properties
 

@@ -1,5 +1,5 @@
 ---
-import { site, stats } from '../../data/site';
+import { site, stats, pageUrl } from '../../data/site';
 import type { FaqItem } from '../../data/faq';
 
 /**
@@ -25,13 +25,20 @@ interface Props {
     dateModified: string;
     datePublished?: string;
   };
+  /** Numbered steps that the page actually shows, e.g. /download. */
+  howTo?: {
+    name: string;
+    description?: string;
+    steps: Array<{ name: string; text: string }>;
+  };
 }
 
-const { path, faqItems = [], breadcrumbs = [], article } = Astro.props;
+const { path, faqItems = [], breadcrumbs = [], article, howTo } = Astro.props;
 
 const org = `${site.url}/#organization`;
 const website = `${site.url}/#website`;
 const app = `${site.url}/#software`;
+const thisPage = pageUrl(path);
 
 const graph: Record<string, unknown>[] = [
   {
@@ -40,9 +47,10 @@ const graph: Record<string, unknown>[] = [
     name: site.name,
     url: site.url,
     email: site.email,
+    sameAs: [site.discordUrl],
     logo: {
       '@type': 'ImageObject',
-      url: new URL('/favicon.svg', site.url).href,
+      url: new URL('/apple-touch-icon.png', site.url).href,
     },
   },
   {
@@ -63,7 +71,7 @@ const graph: Record<string, unknown>[] = [
     operatingSystem: 'macOS 11.0 or later, Apple Silicon',
     softwareVersion: site.version,
     downloadUrl: site.downloadUrl,
-    installUrl: new URL('/download', site.url).href,
+    installUrl: pageUrl('/download'),
     url: site.url,
     description: site.description,
     isAccessibleForFree: true,
@@ -93,7 +101,7 @@ const graph: Record<string, unknown>[] = [
 if (faqItems.length > 0) {
   graph.push({
     '@type': 'FAQPage',
-    '@id': `${new URL(path, site.url).href}#faq`,
+    '@id': `${thisPage}#faq`,
     mainEntity: faqItems.map((item) => ({
       '@type': 'Question',
       name: item.question,
@@ -105,21 +113,20 @@ if (faqItems.length > 0) {
 if (breadcrumbs.length > 0) {
   graph.push({
     '@type': 'BreadcrumbList',
-    '@id': `${new URL(path, site.url).href}#breadcrumbs`,
+    '@id': `${thisPage}#breadcrumbs`,
     itemListElement: [{ name: 'Home', path: '/' }, ...breadcrumbs].map((crumb, i) => ({
       '@type': 'ListItem',
       position: i + 1,
       name: crumb.name,
-      item: new URL(crumb.path, site.url).href,
+      item: pageUrl(crumb.path),
     })),
   });
 }
 
 if (article) {
-  const pageUrl = new URL(path, site.url).href;
   graph.push({
     '@type': 'Article',
-    '@id': `${pageUrl}#article`,
+    '@id': `${thisPage}#article`,
     headline: article.headline,
     description: article.description ?? site.description,
     datePublished: article.datePublished ?? article.dateModified,
@@ -128,8 +135,23 @@ if (article) {
     publisher: { '@id': org },
     isPartOf: { '@id': website },
     about: { '@id': app },
-    mainEntityOfPage: pageUrl,
+    mainEntityOfPage: thisPage,
     inLanguage: 'en-US',
+  });
+}
+
+if (howTo && howTo.steps.length > 0) {
+  graph.push({
+    '@type': 'HowTo',
+    '@id': `${thisPage}#howto`,
+    name: howTo.name,
+    description: howTo.description ?? site.description,
+    step: howTo.steps.map((step, i) => ({
+      '@type': 'HowToStep',
+      position: i + 1,
+      name: step.name,
+      text: step.text,
+    })),
   });
 }
 
