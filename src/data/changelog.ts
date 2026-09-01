@@ -14,6 +14,14 @@ export interface Release {
  */
 export const releases: Release[] = [
   {
+    version: '2.0.18',
+    highlights: [
+      'Sidebar folders that contain nested folders but no notes of their own now show a half-filled folder icon',
+      'Daily notes no longer duplicate in the vault root when the default folder hasn\'t finished loading, and an existing same-date note is reused instead of creating a second copy',
+      'Cmd+K is now an alias for opening search (alongside Cmd+O)',
+    ],
+  },
+  {
     version: '2.0.17',
     highlights: [
       'Settings → Boards: choose where completed tasks go — Stay, Top, or Bottom (unchecking moves them just outside the done group)',
