@@ -34,7 +34,8 @@
     "2.0.14",
     "2.0.15",
     "2.0.16",
-    "2.0.17"
+    "2.0.17",
+    "2.0.18"
   ],
   "entries": {
     "1.7.9": {
@@ -171,6 +172,11 @@
       "version": "2.0.17",
       "title": "What's New in 2.0.17",
       "body": "- Settings → Boards: choose where completed tasks go — Stay, Top, or Bottom (unchecking moves them just outside the done group)\n- Checking off a task or subtask plays a short completion animation on the board and in Task view"
+    },
+    "2.0.18": {
+      "version": "2.0.18",
+      "title": "What's New in 2.0.18",
+      "body": "- Sidebar folders that contain nested folders but no notes of their own now show a half-filled folder icon\n- Daily notes no longer duplicate in the vault root when the default folder hasn't finished loading, and an existing same-date note is reused instead of creating a second copy\n- Cmd+K is now an alias for opening search (alongside Cmd+O)"
     },
     "2.0.2": {
       "version": "2.0.2",
