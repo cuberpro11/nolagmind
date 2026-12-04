@@ -35,7 +35,8 @@
     "2.0.15",
     "2.0.16",
     "2.0.17",
-    "2.0.18"
+    "2.0.18",
+    "2.0.19"
   ],
   "entries": {
     "1.7.9": {
@@ -177,6 +178,11 @@
       "version": "2.0.18",
       "title": "What's New in 2.0.18",
       "body": "- Sidebar folders that contain nested folders but no notes of their own now show a half-filled folder icon\n- Daily notes no longer duplicate in the vault root when the default folder hasn't finished loading, and an existing same-date note is reused instead of creating a second copy\n- Cmd+K is now an alias for opening search (alongside Cmd+O)"
+    },
+    "2.0.19": {
+      "version": "2.0.19",
+      "title": "What's New in 2.0.19",
+      "body": "- Fixed pasted links (`https://`, `http://`, and `mailto:`) so the entire URL is linked instead of leaving the protocol prefix as plain text"
     },
     "2.0.2": {
       "version": "2.0.2",
