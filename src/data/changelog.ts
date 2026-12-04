@@ -14,6 +14,12 @@ export interface Release {
  */
 export const releases: Release[] = [
   {
+    version: '2.0.19',
+    highlights: [
+      'Fixed pasted links (`https://`, `http://`, and `mailto:`) so the entire URL is linked instead of leaving the protocol prefix as plain text',
+    ],
+  },
+  {
     version: '2.0.18',
     highlights: [
       'Sidebar folders that contain nested folders but no notes of their own now show a half-filled folder icon',
