@@ -8,7 +8,7 @@
 export const site = {
   name: 'Nolagmind',
   /** Bumped by the release process. Keep the key name and quote style. */
-  version: '2.0.19',
+  version: '2.0.20',
   downloadUrl: 'https://nolagmind.com/downloads/Nolagmind_macOS.dmg',
   url: 'https://nolagmind.com',
   updateManifestUrl: 'https://nolagmind.com/noteapp/updates/latest.json',

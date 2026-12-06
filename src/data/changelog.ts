@@ -14,6 +14,14 @@ export interface Release {
  */
 export const releases: Release[] = [
   {
+    version: '2.0.20',
+    highlights: [
+      'Fixed home screens (Recent Cards, List, Grid, Daily Calendar, Tasks, and Graph) shifting off-center when zoomed in or out, ensuring the app always fills the window properly on every screen size',
+      'Fixed Recent Cards hover animation with a single note and made card spacing and scaling adapt smoothly on smaller windows and split panes',
+      'Made modals, overlays, editor padding, and the floating taskbar responsive across all screen sizes and zoom levels',
+    ],
+  },
+  {
     version: '2.0.19',
     highlights: [
       'Fixed pasted links (`https://`, `http://`, and `mailto:`) so the entire URL is linked instead of leaving the protocol prefix as plain text',
