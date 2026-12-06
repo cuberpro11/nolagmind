@@ -36,7 +36,8 @@
     "2.0.16",
     "2.0.17",
     "2.0.18",
-    "2.0.19"
+    "2.0.19",
+    "2.0.20"
   ],
   "entries": {
     "1.7.9": {
@@ -188,6 +189,11 @@
       "version": "2.0.2",
       "title": "What's New in 2.0.2",
       "body": "- Themes — Flexoki Dark and Flexoki Light developer themes using the official Flexoki palette"
+    },
+    "2.0.20": {
+      "version": "2.0.20",
+      "title": "What's New in 2.0.20",
+      "body": "- Fixed home screens (Recent Cards, List, Grid, Daily Calendar, Tasks, and Graph) shifting off-center when zoomed in or out, ensuring the app always fills the window properly on every screen size\n- Fixed Recent Cards hover animation with a single note and made card spacing and scaling adapt smoothly on smaller windows and split panes\n- Made modals, overlays, editor padding, and the floating taskbar responsive across all screen sizes and zoom levels"
     },
     "2.0.3": {
       "version": "2.0.3",

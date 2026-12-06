@@ -1,11 +1,11 @@
 {
-  "version": "2.0.19",
-  "notes": "Version 2.0.19",
-  "pub_date": "2026-12-04T15:30:33.091Z",
+  "version": "2.0.20",
+  "notes": "Version 2.0.20",
+  "pub_date": "2026-12-06T17:28:29.072Z",
   "platforms": {
     "darwin-aarch64": {
       "url": "https://nolagmind.com/noteapp/updates/Nolagmind.app.tar.gz",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUazVnSVFiSVJxZnBPdzlhUW1lZ1YrcDhRQTVZV0lLY3duUVIydmJkTlRPdkFYSnlrRmdLYmNobWFxdnhkSzNKOWJwb1V5VVBEMy9lQWlEdzl1Ukt5ZTR2MGt4Vk9mSHdvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2Mzk4MjA5CWZpbGU6Tm9sYWdtaW5kLmFwcC50YXIuZ3oKb2thMDdhVmtWUStCSVhuL3kvdG5GSFI5dEtxS05FVzlkRE9wcERIaWRkUWpqUlV1NkIzUXBOcXptb24zellQZVBpTzV4NkRjTFVvYXB2Znh4TlB1Q3c9PQo="
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUazVnSVFiSVJxZmtTeW1MUW9NQ1ZuekFFdmZTdUR1MkpwME9CNFVVNE5JaktEVHVmNXYvRXlHb3hqZUFhY2pPSE50dW9OKzdXVTRFNEUyM0dubkxLaE5zN1IyZkd3UmdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NTc4MDg0CWZpbGU6Tm9sYWdtaW5kLmFwcC50YXIuZ3oKWEErT0NVZ09YdDVBdU93bmU3MkFDUGp3eU5NV09Qd3FkOEthVlppV2ZUWlovcC8xRjV0bWd4NFVPSWlhS1JQd3ZuMStXaGhsS0JCb1dwL3NkUU41Qnc9PQo="
     }
   }
 }
